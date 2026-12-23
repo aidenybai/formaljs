@@ -24,34 +24,28 @@ export const Page = () => (
         that break it.
       </Paragraph>
       <Paragraph>
-        Code should be more like math. The holy grail is formal verification for all code.
+        Math is already experiencing a renaissance because of it. For code, it always took too much
+        specialized human labor, which is exactly the kind of problem agents are getting really good
+        at solving. For the first time, formal verification for all code is within reach.
       </Paragraph>
       <Paragraph>
-        JavaScript has honestly always been unreliable to write (for a{" "}
-        <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>). TypeScript
-        solved some of those problems, but what if you took it to the max?
-      </Paragraph>
-      <Paragraph>
-        The benefits extend beyond correctness. You can check that code stays fast and that it stays
-        secure the same way you check that it&rsquo;s right.
-      </Paragraph>
-      <Paragraph>
-        Security is the big one, because right now the economics favor the attacker. A defender has
-        to find and fix every single vulnerability. An attacker only needs to find one, and{" "}
-        <Link href="https://www.tla-ts.com/blog/cyber">models are making that cheaper</Link>.
+        The benefits go beyond correctness, to performance and security. Today a defender has to
+        find and fix every single vulnerability, and an attacker only needs to find one.{" "}
+        <Link href="https://www.tla-ts.com/blog/cyber">Models are making attacks cheaper</Link>.
         Formalization makes it cheaper to defend.
       </Paragraph>
       <Paragraph>
-        Formalizing software could do for code what formalization did for math. JavaScript runs
-        everywhere (servers, mobile devices, desktop apps, basically the entire web), so we should
-        probably make more of it correct.
+        JavaScript should go first. It has honestly always been unreliable to write (for a{" "}
+        <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>), and it runs
+        basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </Paragraph>
       <Paragraph>
-        If you want to help,{" "}
-        <Link href="https://github.com/aidenybai/formaljs#contribute">send a PR</Link> that
-        formalizes a package, or{" "}
-        <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
-        for one you want formalized.
+        We have decades of software to go back and get right. Nobody can do that alone, but anyone
+        can start with one package.{" "}
+        <Link href="https://github.com/aidenybai/formaljs#contribute">Send a PR</Link> that
+        formalizes it, or{" "}
+        <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link> to
+        put it on the list.
       </Paragraph>
       <Paragraph className="text-foreground">
         It&rsquo;s time to formalize all JavaScript!!
