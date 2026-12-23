@@ -28,6 +28,18 @@ const slideIndicator = (task: HTMLButtonElement) => {
   );
 };
 
+// Centers the note over the line of the link that was clicked, since the link can wrap.
+const placeNote = (link: HTMLElement, note: HTMLElement, clickedAt: number) => {
+  const block = note.offsetParent?.getBoundingClientRect();
+  const lines = Array.from(link.getClientRects());
+  const line = lines.find((rect) => clickedAt >= rect.top && clickedAt <= rect.bottom) ?? lines[0];
+  if (!block) return;
+  const reach = note.offsetWidth / 2;
+  const middle = line.left + line.width / 2 - block.left;
+  note.style.left = `${Math.min(Math.max(middle, reach), block.width - reach)}px`;
+  note.style.top = `${line.top - block.top}px`;
+};
+
 if (root && text && status) {
   let resetTimer = 0;
   const reset = () => {
@@ -58,13 +70,16 @@ if (root && text && status) {
   };
 
   for (const control of document.querySelectorAll<HTMLElement>("[data-copy-prompt]")) {
-    const note = control.querySelector("[data-note]");
+    const note = control.querySelector<HTMLElement>("[data-note]");
     let resultTimer = 0;
     control.addEventListener("click", async (event) => {
       event.preventDefault();
       const result = await copyPrompt();
       if (result === "failed") root.scrollIntoView({ block: "nearest" });
-      if (note) note.textContent = result === "copied" ? "Copied" : "Couldn’t copy";
+      if (note) {
+        note.textContent = result === "copied" ? "Copied" : "Couldn’t copy";
+        placeNote(control, note, event.clientY);
+      }
       control.dataset.result = result;
       clearTimeout(resultTimer);
       resultTimer = window.setTimeout(() => delete control.dataset.result, RESET_DELAY_MS);

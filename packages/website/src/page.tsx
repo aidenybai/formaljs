@@ -44,7 +44,7 @@ export const Page = () => (
         <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>), and it runs
         basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </p>
-      <p>
+      <p className="relative">
         We have decades of software to go back and get right. To help,{" "}
         <CopyPrompt>copy the prompt above</CopyPrompt>, or{" "}
         <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
