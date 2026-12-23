@@ -370,6 +370,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     pace = 0;
     glide.yaw = 0;
     glide.pitch = 0;
+    glide.at = event.timeStamp;
     canvas.setPointerCapture(event.pointerId);
     drag = { left: event.clientX, top: event.clientY, ...rotation, didMove: false };
   });
