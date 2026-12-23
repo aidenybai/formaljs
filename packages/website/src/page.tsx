@@ -55,10 +55,10 @@ export const Page = () => (
       <Paragraph className="text-foreground">
         It&rsquo;s time to formalize all JavaScript!!
       </Paragraph>
-      <div className="mt-4 flex flex-col gap-2">
-        <p className="font-hand text-[2.75rem]/[1.3] text-foreground">Aiden Bai</p>
-        <p className="text-sm text-muted-foreground">December 22, 2026</p>
-      </div>
+      <p className="mt-4">
+        <Link href="https://x.com/aidenybai">Aiden Bai</Link>
+        <span className="text-muted-foreground">, TLA-ts</span>
+      </p>
     </main>
     <footer className="mt-24 border-t pt-6 text-sm pointer-coarse:[&_a]:py-3.5">
       <Link href="https://github.com/aidenybai/formaljs">GitHub</Link>

@@ -23,14 +23,6 @@ const FONTS = [
     weight: "400",
     variationAxes: undefined,
   },
-  {
-    family: "Caveat",
-    fileName: "caveat.woff2",
-    source: "node_modules/@fontsource/caveat/files/caveat-latin-600-normal.woff2",
-    text: "Aiden Bai",
-    weight: "600",
-    variationAxes: undefined,
-  },
 ];
 
 mkdirSync(GENERATED_DIRECTORY, { recursive: true });
