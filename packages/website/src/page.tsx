@@ -14,10 +14,6 @@ export const Page = () => (
         We&rsquo;ve gotten away with writing sloppy software for a very long time.
       </Paragraph>
       <Paragraph>
-        Tests only check the cases someone thought of, and agents now write code faster than anyone
-        can review it.
-      </Paragraph>
-      <Paragraph>
         Formal verification proves that code does what it&rsquo;s supposed to in every possible
         case, like proving a theorem in math.
       </Paragraph>
