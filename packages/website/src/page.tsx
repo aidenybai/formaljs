@@ -13,7 +13,7 @@ export const Page = () => (
         >
           <path d="M0 0h1v2h-1zM8 0h1v2h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h7v1h-7zM2 4h1v2h-1zM6 4h1v2h-1zM3 6h1v2h-1zM5 6h1v2h-1zM4 8h1v1h-1z" />
         </svg>
-        Formal JS
+        Formal JavaScript
       </h1>
       <p className="text-foreground">All JavaScript should be formally verified.</p>
       <p>

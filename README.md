@@ -1,4 +1,4 @@
-# Formal JS
+# Formal JavaScript
 
 A manifesto for formally verified JavaScript.
 
