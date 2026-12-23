@@ -1,6 +1,6 @@
 # Formal JS
 
-An effort to formally verify the JavaScript everyone depends on.
+A manifesto for formally verified JavaScript.
 
 [Visit website](https://formaljs.com)
 

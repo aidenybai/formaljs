@@ -40,7 +40,6 @@
 :root {
   --background: #fff;
   --foreground: #1f1f1f;
-  --muted: #f2f2f2;
   --muted-foreground: #636363;
   --border: rgb(0 0 0 / 0.09);
   --input: #d9d9d9;
@@ -53,7 +52,6 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
-    --muted: #1a1a1a;
     --muted-foreground: #a1a1a1;
     --border: rgb(255 255 255 / 0.1);
     --input: #2e2e2e;
@@ -70,7 +68,6 @@
   --font-hand: "Caveat", cursive;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-input: var(--input);

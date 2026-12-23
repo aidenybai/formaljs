@@ -14,8 +14,7 @@ const fillRoot = async (html: string, server: ViteDevServer) => {
 const prerender = (): Plugin => ({
   name: "prerender",
   hotUpdate(update) {
-    if (update.file.endsWith(".tsx") || update.file.endsWith("packages.ts"))
-      update.server.ws.send({ type: "full-reload" });
+    if (update.file.endsWith(".tsx")) update.server.ws.send({ type: "full-reload" });
   },
   transformIndexHtml: {
     order: "post",
