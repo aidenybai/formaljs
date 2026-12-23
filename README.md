@@ -1,6 +1,6 @@
 # Formal JavaScript
 
-I want all JavaScript to be formally verified. This repo collects models of npm packages, and patches for the ones that break them. semver is the first.
+All JavaScript should be formally verified. This repo collects models of npm packages, and patches for the ones that break them. semver is the first.
 
 [Read the manifesto](https://formaljs.com)
 

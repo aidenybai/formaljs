@@ -16,10 +16,7 @@ export const Page = () => (
         </svg>
         Formal JavaScript
       </h1>
-      <p>
-        I&rsquo;ve always been obsessed with the dream of formalizing all software. I mean&hellip;
-        who isn&rsquo;t?
-      </p>
+      <p>The holy grail is formal verification for all code.</p>
       <p>
         Currently code has tests (a lossy proxy for the behavior of the code). You can&rsquo;t test
         every single possible state of a program, you can only verify a few, and even that
@@ -31,16 +28,15 @@ export const Page = () => (
         formally verify any program.
       </p>
       <p>
-        I&rsquo;m a JavaScript nerd at heart, and JavaScript has honestly always been unreliable to
-        write (for a <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>).
-        TypeScript solved some of those problems, but what if you took it to the max?
+        JavaScript has honestly always been unreliable to write (for a{" "}
+        <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>). TypeScript
+        solved some of those problems, but what if you took it to the max?
       </p>
       <p>
-        I tried <Link href="https://www.tla-ts.com">TLA-ts</Link> to find bugs in popular JavaScript
-        packages. It&rsquo;s at{" "}
-        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>. Most of these
-        are edge cases that nobody thought to write a test for, like a tab being counted as one
-        column or a multiplier overflowing.
+        <Link href="https://www.tla-ts.com">TLA-ts</Link> has found{" "}
+        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link> so far. Most of
+        these are edge cases that nobody thought to write a test for, like a tab being counted as
+        one column or a multiplier overflowing.
       </p>
       <BugMap />
       <p>
