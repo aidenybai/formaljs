@@ -101,12 +101,14 @@ export const BugMap = () => (
             hidden
             className="absolute bottom-full left-1/2 mb-2 w-[min(100vw-1.5rem,26rem)] -translate-x-1/2 overflow-hidden rounded-[0.875rem] bg-popover shadow-lg ring-1 ring-foreground/10"
           >
-            <div
-              id="bug-results"
-              role="listbox"
-              aria-label="Bugs"
-              className="max-h-[min(11rem,40svh)] lg:max-h-[min(17rem,40svh)] overflow-y-auto overscroll-contain p-1 empty:hidden"
-            />
+            <div className="relative before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-1 before:h-8 before:bg-linear-to-b before:from-popover before:opacity-0 before:transition-opacity after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-8 after:bg-linear-to-t after:from-popover after:opacity-0 after:transition-opacity data-above:before:opacity-100 data-below:after:opacity-100">
+              <div
+                id="bug-results"
+                role="listbox"
+                aria-label="Bugs"
+                className="max-h-[min(11rem,40svh)] scroll-py-8 overflow-y-auto overscroll-contain p-1 empty:hidden lg:max-h-[min(17rem,40svh)]"
+              />
+            </div>
             <div className="flex items-center justify-between gap-4 border-t px-4 py-2 text-xs">
               <p role="status" className="min-w-0 truncate" />
               <p aria-hidden className="shrink-0 pointer-coarse:hidden">

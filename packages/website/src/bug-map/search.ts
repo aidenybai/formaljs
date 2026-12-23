@@ -99,10 +99,18 @@ export const mountSearch = (props: SearchProps) => {
     else input.removeAttribute("aria-activedescendant");
   };
 
+  // Fades the edges of the list where there are more rows to scroll to.
+  const updateFade = () => {
+    const below = list.scrollHeight - list.clientHeight - list.scrollTop;
+    list.parentElement?.toggleAttribute("data-above", list.scrollTop > 1);
+    list.parentElement?.toggleAttribute("data-below", below > 1);
+  };
+
   const setOpen = (isOpen: boolean) => {
     panel.hidden = !isOpen;
     input.setAttribute("aria-expanded", String(isOpen));
-    if (!isOpen) props.spotlight(undefined);
+    if (isOpen) updateFade();
+    else props.spotlight(undefined);
   };
 
   const update = () => {
@@ -150,6 +158,7 @@ export const mountSearch = (props: SearchProps) => {
       }
       input.value = "";
       update();
+      setOpen(true);
       return;
     }
     if (event.key === "Enter") {
@@ -177,10 +186,12 @@ export const mountSearch = (props: SearchProps) => {
     setActive(index);
     props.spotlight(matches[index]);
   });
+  list.addEventListener("scroll", updateFade, { passive: true });
   list.addEventListener("pointerleave", () => props.spotlight(undefined));
   clear.addEventListener("click", () => {
     input.value = "";
     update();
+    setOpen(true);
     input.focus();
   });
   search.addEventListener("focusout", (event) => {
