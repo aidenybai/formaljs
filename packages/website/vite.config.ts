@@ -5,9 +5,9 @@ import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vit
 const ROOT = '<div id="root"></div>';
 const STYLESHEET = /<link rel="stylesheet"[^>]*href="\/([^"]+\.css)"[^>]*>/;
 
-const fillRoot = async (html: string, server: ViteDevServer) => {
+const fillRoot = async (html: string, path: string, server: ViteDevServer) => {
   const page = await server.ssrLoadModule("/src/prerender.tsx");
-  return html.replace(ROOT, () => `<div id="root">${page.getHtml()}</div>`);
+  return html.replace(ROOT, () => `<div id="root">${page.getHtml(path)}</div>`);
 };
 
 // Renders the page to static HTML. Only the bug map, the tooltip and the copy button ship JavaScript.
@@ -19,13 +19,13 @@ const prerender = (): Plugin => ({
   transformIndexHtml: {
     order: "post",
     async handler(html, context) {
-      if (context.server) return fillRoot(html, context.server);
+      if (context.server) return fillRoot(html, context.path, context.server);
       const server = await createServer({
         server: { middlewareMode: true },
         appType: "custom",
         cacheDir: "node_modules/.vite-prerender",
       });
-      const page = await fillRoot(html, server);
+      const page = await fillRoot(html, context.path, server);
       await server.close();
       const preloads = Object.values(context.bundle ?? {})
         .filter((asset) => asset.fileName.endsWith(".woff2"))
@@ -50,6 +50,6 @@ export default defineConfig({
   // The page preloads its fonts, so they must stay files.
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: { input: ["index.html", "video.html"] },
+    rollupOptions: { input: ["index.html", "404.html", "video.html"] },
   },
 });

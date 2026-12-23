@@ -117,7 +117,6 @@ interface View {
   width: number;
   height: number;
   rotation: Rotation;
-  zoom: number;
 }
 
 // Places every bug on the canvas, and returns the frame that the shaders use to do the same.
@@ -126,20 +125,27 @@ export const projectBugs = (points: BugMarker[], view: View) => {
   const sine = Math.sin(view.rotation.yaw);
   const tilt = Math.sin(view.rotation.pitch);
   const level = Math.cos(view.rotation.pitch);
-  const scale = Math.min(view.width * 0.43, view.height * 0.4) * (view.zoom / REACH);
+  const scale = Math.min(view.width * 0.43, view.height * 0.42) / REACH;
   const top = view.height * 0.47;
+  let start = Infinity;
+  let end = -Infinity;
   for (const [index, position] of positions.entries()) {
     const distance = position.depth * cosine - position.horizontal * sine;
     const depth = position.vertical * tilt + distance * level;
     const perspective = 1 / (1 - depth * 0.5);
-    const across = position.horizontal * cosine + position.depth * sine;
+    const across = (position.horizontal * cosine + position.depth * sine) * perspective * scale;
     const down = position.vertical * level - distance * tilt;
     const point = points[index];
-    point.left = view.width / 2 + across * perspective * scale;
+    point.left = across;
+    start = Math.min(start, across);
+    end = Math.max(end, across);
     point.top = top + down * perspective * scale;
     point.depth = depth;
   }
-  return { scale, top };
+  // The map is lopsided, so the middle of what shows moves as it turns.
+  const left = view.width / 2 - (start + end) / 2;
+  for (const point of points) point.left += left;
+  return { scale, top, left };
 };
 
 interface Labels {

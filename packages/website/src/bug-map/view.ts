@@ -15,7 +15,6 @@ import { BUGS_URL, createLogo } from "./bug-link";
 import { mountSearch } from "./search";
 
 const DRAG_PX = 4;
-const ZOOM_STEP = 1.25;
 const MAX_PIXEL_RATIO = 2;
 const FEATURED_SIZE = 2;
 const FOCUS_SIZE = 2.2;
@@ -64,11 +63,7 @@ const createLabel = (bug: Bug, isFeatured: boolean) => {
 export const mountBugMap = (figure: HTMLElement) => {
   const canvas = figure.querySelector("canvas");
   const layer = canvas?.parentElement;
-  const rotate = figure.querySelector<HTMLButtonElement>("[data-action=rotate]");
-  const zoomIn = figure.querySelector<HTMLButtonElement>("[data-action=zoom-in]");
-  const zoomOut = figure.querySelector<HTMLButtonElement>("[data-action=zoom-out]");
-  const reset = figure.querySelector<HTMLButtonElement>("[data-action=reset]");
-  if (!canvas || !layer || !rotate || !zoomIn || !zoomOut || !reset) return;
+  if (!canvas || !layer) return;
 
   let plot = createBugScene(bugs);
   let featured = getFeaturedBugs(plot);
@@ -85,8 +80,6 @@ export const mountBugMap = (figure: HTMLElement) => {
   const darkTheme = matchMedia("(prefers-color-scheme: dark)");
   const isBesideText = matchMedia("(min-width: 64rem)");
   let hovered: Bug | undefined;
-  let zoom = 1;
-  let isRotating = true;
   let isInView = false;
   let isDimmed = false;
   let frame = 0;
@@ -132,7 +125,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
     if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
     const isStill = reducedMotion.matches;
-    const projection = projectBugs(plot.points, { width, height, rotation, zoom });
+    const projection = projectBugs(plot.points, { width, height, rotation });
     const { head, ripple } = light.getLight(clock);
     render({
       ...projection,
@@ -162,7 +155,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     frame = requestAnimationFrame(function step(now) {
       const seconds = Math.min(0.05, Math.max(0, now - previous) / 1000);
       previous = now;
-      const isTurning = isRotating && isInView && !hovered && !isDimmed;
+      const isTurning = isInView && !drag && !hovered && !isDimmed;
       const isIgniting = isInView && clock * IGNITION_SPEED < 2.4;
       pace += (Number(isTurning) - pace) * (1 - Math.exp(-seconds * (isTurning ? 3 : 6)));
       const nextPhase = phase + (seconds * pace * 2 * Math.PI) / DRIFT_SECONDS;
@@ -183,26 +176,11 @@ export const mountBugMap = (figure: HTMLElement) => {
     });
   };
 
-  const setRotating = (next: boolean) => {
-    isRotating = next;
-    figure.toggleAttribute("data-paused", !next);
-    rotate.setAttribute("aria-label", next ? "Pause rotation" : "Start rotation");
-    update();
-  };
-
   const setDimmed = (next: boolean) => {
     if (next === isDimmed) return;
     isDimmed = next;
     figure.toggleAttribute("data-dimmed", next);
     update();
-  };
-
-  const setZoom = (next: number) => {
-    zoom = next;
-    zoomIn.disabled = zoom >= 4;
-    zoomOut.disabled = zoom <= 0.5;
-    figure.toggleAttribute("data-zoomed", zoom > 1);
-    draw();
   };
 
   const setHovered = (next: Bug | undefined) => {
@@ -235,7 +213,6 @@ export const mountBugMap = (figure: HTMLElement) => {
         event.preventDefault();
     });
     link.addEventListener("focus", () => {
-      setRotating(false);
       if (link.matches(":focus-visible")) setHovered(bug);
     });
     link.addEventListener("blur", () => setHovered(undefined));
@@ -270,9 +247,8 @@ export const mountBugMap = (figure: HTMLElement) => {
     glide.pitch = 0;
     pace = 0;
     phase = 0;
-    setRotating(false);
     setHovered(undefined);
-    setZoom(1);
+    update();
   };
 
   const showMatches = (matches: Bug[], isFiltered: boolean) => {
@@ -288,7 +264,6 @@ export const mountBugMap = (figure: HTMLElement) => {
 
   canvas.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
-    setRotating(false);
     pace = 0;
     glide.yaw = 0;
     glide.pitch = 0;
@@ -349,7 +324,6 @@ export const mountBugMap = (figure: HTMLElement) => {
     event.preventDefault();
     rotation.yaw += across / 8;
     rotation.pitch -= down / 8;
-    setRotating(false);
     setHovered(undefined);
     draw();
   });
@@ -363,10 +337,6 @@ export const mountBugMap = (figure: HTMLElement) => {
   figure.addEventListener("pointerenter", () => setDimmed(false));
   figure.addEventListener("focusin", () => setDimmed(false));
 
-  rotate.addEventListener("click", () => setRotating(!isRotating));
-  zoomIn.addEventListener("click", () => setZoom(zoom * ZOOM_STEP));
-  zoomOut.addEventListener("click", () => setZoom(zoom / ZOOM_STEP));
-  reset.addEventListener("click", resetView);
   reducedMotion.addEventListener("change", update);
   darkTheme.addEventListener("change", draw);
   canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());

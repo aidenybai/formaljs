@@ -5,7 +5,7 @@ import subsetFont from "subset-font";
 const PACKAGE_DIRECTORY = join(import.meta.dirname, "..");
 const GENERATED_DIRECTORY = join(PACKAGE_DIRECTORY, "src/generated");
 
-const FONT_TEXT = `${Array.from({ length: 95 }, (_code, index) => String.fromCodePoint(0x20 + index)).join("")}\u00a0\u2018\u2019\u201c\u201d\u2026\u2200`;
+const FONT_TEXT = `${Array.from({ length: 95 }, (_code, index) => String.fromCodePoint(0x20 + index)).join("")}\u00a0\u2018\u2019\u201c\u201d\u2026\u2200\u2204`;
 
 const FONTS = [
   {

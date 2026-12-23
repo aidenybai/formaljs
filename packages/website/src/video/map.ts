@@ -89,6 +89,7 @@ export const createMap = (canvas: HTMLCanvasElement, visits: Visit[]) => {
       yaw: pose.yaw,
       pitch: 0,
       scale,
+      left: width / 2,
       top: height * pose.middle - pose.down * scale,
       ignition: Math.max(0, time - IGNITES_AT) * 1.5,
       ripple: light.ripple,
