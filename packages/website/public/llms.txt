@@ -9,7 +9,7 @@ You are helping someone formalize one npm package. You write a model of what mus
 1. Use TLA-ts unless the person prefers TLA+ or Lean. It runs the published package, and TLA+ and Lean only check a description of it. Read https://www.tla-ts.com/llms.txt and install the skill it names, which explains how to write a model.
 2. List the folders in https://github.com/aidenybai/formaljs/tree/main/packages/formalized. These packages already have models.
 3. Read the open issues at https://github.com/aidenybai/formaljs/issues. They name packages that people want formalized.
-4. If the person asked you to audit or submit a model, go to that section. Otherwise, if they haven't named a package, suggest three packages and let them choose. Prefer a package with pure functions and few dependencies, whose documentation states a rule you can check.
+4. If the person asked you to audit or submit a model, go to that section. Otherwise, if they haven't named a package, suggest the three goals in https://github.com/aidenybai/formaljs#goals and let them choose. If they want something else, suggest other packages. Prefer a package with pure functions and few dependencies, whose documentation states a rule you can check.
 
 ## Set up
 
