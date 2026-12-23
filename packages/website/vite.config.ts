@@ -48,5 +48,8 @@ export default defineConfig({
   // Node can't import the icons, because the package leaves out file extensions.
   ssr: { noExternal: ["@pierre/icons"] },
   // The page preloads its fonts, so they must stay files.
-  build: { assetsInlineLimit: 0 },
+  build: {
+    assetsInlineLimit: 0,
+    rollupOptions: { input: ["index.html", "video.html"] },
+  },
 });
