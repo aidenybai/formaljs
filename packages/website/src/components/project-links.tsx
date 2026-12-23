@@ -1,4 +1,4 @@
-import { IconBrandGithub } from "@pierre/icons";
+import { IconBrandDiscord, IconBrandGithub } from "@pierre/icons";
 import { CopyIcon } from "./copy-icon";
 
 const BUTTON_CLASS_NAME =
@@ -21,6 +21,13 @@ export const ProjectLinks = () => (
     >
       <IconBrandGithub aria-hidden className="size-4" />
       GitHub
+    </a>
+    <a
+      href="https://discord.gg/8NY56CfQ4M"
+      className={`raised-outline text-foreground ${BUTTON_CLASS_NAME}`}
+    >
+      <IconBrandDiscord aria-hidden className="size-4" />
+      Discord
     </a>
   </div>
 );
