@@ -16,45 +16,46 @@ export const Page = () => (
         </svg>
         Formal JavaScript
       </h1>
-      <p className="text-foreground">All JavaScript should be formally verified.</p>
       <p>
-        JavaScript runs on servers, phones, desktops, and basically the entire web. We trust it with
-        almost everything, and we check it with types and tests. Types don&rsquo;t say what a
-        function should do. A test only covers the case somebody thought to write.
+        I&rsquo;ve always been obsessed with the dream of formalizing all software. I want to start
+        with JavaScript.
       </p>
       <p>
-        That was fine when people wrote the code. Now agents write it faster than anyone can review
-        it. The bottleneck is no longer writing software, it&rsquo;s knowing that the software is
-        right.
+        JavaScript runs everywhere (servers, mobile devices, desktop apps, basically the entire
+        web), and it has honestly always been unreliable to write. TypeScript solved some of that.
+        Tests catch more, but only for the cases you think of.
       </p>
       <p>
-        Formal verification checks every state a model can reach. When a rule breaks, you get the
-        exact steps that broke it. Mathematicians already work this way with agents, and I think
-        software is next.
+        Take semver, which gets over a billion downloads a week. Ask it for the lowest version that
+        matches{" "}
+        <code className="font-mono text-[0.875em] text-foreground">{">1.0.0 <1.0.1 || 2.0.0"}</code>{" "}
+        and it says there isn&rsquo;t one. The answer is 2.0.0. It tries 1.0.1 first, sees that it
+        doesn&rsquo;t match, and gives up before it gets to 2.0.0.
       </p>
       <p>
-        It already works on the packages you install.{" "}
-        <Link href="https://www.tla-ts.com">TLA-ts</Link> has found{" "}
-        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>, including Zod,
-        Lodash, and date-fns. Most of them are edge cases that nobody thought to test.
+        I&rsquo;d never think to write a test for that.{" "}
+        <Link href="https://www.tla-ts.com">TLA-ts</Link> finds bugs like it by turning TypeScript
+        into a TLA+ model and checking every state the model can get into. I&rsquo;ve been running
+        it on popular packages with my agent, and so far it has found{" "}
+        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>:
       </p>
       <BugMap />
       <p>
-        I believe the rules belong next to the code, in the same language, checked on every change.
-        You shouldn&rsquo;t need a month of study or a separate spec that goes stale. You still have
-        to say what correct means. Nobody can do that part for you.
+        A passing check only means the stuff you told it to check held up. Somebody still has to say
+        what &ldquo;correct&rdquo; means for each package, and I can&rsquo;t do that for all of npm
+        by myself.
       </p>
       <p>
-        This is an open effort.{" "}
-        <Link href="https://github.com/aidenybai/formaljs">The repository</Link> collects formal
-        patches for packages. Each one is a model of what must always be true, and a patch that
-        makes it true. To suggest a package,{" "}
+        So I&rsquo;m collecting the checks{" "}
+        <Link href="https://github.com/aidenybai/formaljs">on GitHub</Link>. Each package gets a
+        model of what should always be true, and a patch if the package breaks it. semver is the
+        only one in there right now. If there&rsquo;s a package you want checked,{" "}
         <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>.
-        To formalize one,{" "}
-        <Link href="https://github.com/aidenybai/formaljs#contribute">send a pull request</Link>.
-        Every pull request is checked before it merges.
+        If you want to write the model yourself,{" "}
+        <Link href="https://github.com/aidenybai/formaljs#contribute">send a PR</Link> and CI will
+        run it.
       </p>
-      <p className="text-foreground">It&rsquo;s time to formalize all JavaScript.</p>
+      <p className="text-foreground">It&rsquo;s time to formalize all JavaScript!!</p>
       <div className="mt-4 flex flex-col gap-2">
         <p className="font-hand text-[2.75rem]/[1.3] text-foreground">Aiden Bai</p>
         <p className="text-sm text-muted-foreground">December 22, 2026</p>
