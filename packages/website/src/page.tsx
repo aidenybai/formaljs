@@ -6,6 +6,14 @@ import { CopyPrompt } from "./components/copy-prompt";
 import { ProjectLinks } from "./components/project-links";
 import { ScrollFade } from "./components/scroll-fade";
 
+const GOALS = [
+  "Formalize every popular npm package.",
+  "Patch the bugs we find, and send the fixes to each project.",
+  "Prove that packages are secure and fast, as well as correct.",
+  "Keep every model and proof open, so anyone can check them.",
+  "Get new packages to ship with proofs from the start.",
+];
+
 export const Page = () => (
   <main className="text-prose lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-10 lg:pl-10 xl:pl-16">
     <ScrollFade />
@@ -44,9 +52,16 @@ export const Page = () => (
         <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>), and it runs
         basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </p>
+      <div className="flex flex-col gap-3">
+        <p>We have decades of software to go back and get right. These are the goals:</p>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 marker:text-muted-foreground">
+          {GOALS.map((goal) => (
+            <li key={goal}>{goal}</li>
+          ))}
+        </ul>
+      </div>
       <p className="relative">
-        We have decades of software to go back and get right. To help,{" "}
-        <CopyPrompt>copy the prompt above</CopyPrompt>, or{" "}
+        To help, <CopyPrompt>copy the prompt above</CopyPrompt>, or{" "}
         <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
         for a package you want formalized. Models can use TLA-ts, TLA+ or Lean.
       </p>

@@ -22,11 +22,9 @@
     "@types/node": "^24",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/three": "~0.187.0",
     "@vitejs/plugin-react": "^5.1.0",
     "subset-font": "^2.9.0",
     "tailwindcss": "4.3.3",
-    "three": "~0.187.0",
     "typescript": "^7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
     "vite-plus": "1.11.0"

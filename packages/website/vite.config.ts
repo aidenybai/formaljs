@@ -50,6 +50,6 @@ export default defineConfig({
   // The page preloads its fonts, so they must stay files.
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: { input: ["index.html", "404.html", "video.html"] },
+    rollupOptions: { input: ["index.html", "404.html"] },
   },
 });
