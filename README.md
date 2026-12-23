@@ -54,4 +54,4 @@ Run `pnpm check`, `pnpm typecheck` and `pnpm build` before you push. Every push 
 
 ## License
 
-[MIT with added restrictions](LICENSE), including on using this repo to train AI models.
+[MIT](LICENSE)
