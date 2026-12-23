@@ -1,0 +1,22 @@
+diff --git a/ranges/min-version.js b/ranges/min-version.js
+index 09a65aa36fd5178264b77a05b19bc187b289294a..95c30b2a743ad791ddb02b6b5e9779061b133b0b 100644
+--- a/ranges/min-version.js
++++ b/ranges/min-version.js
+@@ -49,15 +49,11 @@ const minVersion = (range, loose) => {
+           throw new Error(`Unexpected operation: ${comparator.operator}`)
+       }
+     })
+-    if (setMin && (!minver || gt(minver, setMin))) {
++    if (setMin && (!minver || gt(minver, setMin)) && range.test(setMin)) {
+       minver = setMin
+     }
+   }
+ 
+-  if (minver && range.test(minver)) {
+-    return minver
+-  }
+-
+-  return null
++  return minver
+ }
+ module.exports = minVersion

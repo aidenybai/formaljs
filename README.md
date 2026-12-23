@@ -1,8 +1,25 @@
 # Formal JavaScript
 
-A manifesto for formally verified JavaScript.
+A manifesto for formally verified JavaScript, and a collection of formal patches for the packages everyone depends on.
 
-[Visit website](https://formaljs.com)
+[Read the manifesto](https://formaljs.com)
+
+## Contribute
+
+A formal patch has two parts:
+
+- A model in `packages/formalized/[package]/[behavior].tla.ts`, which imports the published package and states what must always be true
+- A patch in `patches/`, which pnpm applies when it installs the package
+
+To suggest a package, [open an issue](https://github.com/aidenybai/formaljs/issues/new/choose). To formalize one, send a pull request:
+
+1. Add the package to `packages/formalized/package.json` at an exact version, and run `pnpm install`.
+2. Write the model. [`semver/min-version.tla.ts`](packages/formalized/semver/min-version.tla.ts) is an example, and the [TLA-ts docs](https://www.tla-ts.com/docs/quickstart) explain the rules.
+3. Run `pnpm verify`. The model should fail, and print the steps that break it. Copy them into your pull request.
+4. Run `pnpm patch [package]@[version]`, fix the bug in the folder it prints, then run the `pnpm patch-commit` command it prints.
+5. Run `pnpm verify` again. Every model must pass.
+
+CI runs `pnpm verify` on every pull request. Send the fix to the package's own repository too, and link to it.
 
 ## Development
 
@@ -11,4 +28,4 @@ pnpm install
 pnpm dev
 ```
 
-Run `pnpm check` and `pnpm build` before you push. Every push to `main` deploys to [formaljs.com](https://formaljs.com).
+Run `pnpm check`, `pnpm typecheck` and `pnpm build` before you push. Every push to `main` deploys to [formaljs.com](https://formaljs.com).

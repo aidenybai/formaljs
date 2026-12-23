@@ -1,3 +1,4 @@
+import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
 
 export const Page = () => (
@@ -37,14 +38,21 @@ export const Page = () => (
         <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>, including Zod,
         Lodash, and date-fns. Most of them are edge cases that nobody thought to test.
       </p>
+      <BugMap />
       <p>
         I believe the rules belong next to the code, in the same language, checked on every change.
         You shouldn&rsquo;t need a month of study or a separate spec that goes stale. You still have
         to say what correct means. Nobody can do that part for you.
       </p>
       <p>
-        So if you maintain a package, write down what must always be true, and check it. If you
-        depend on one, help its maintainers do the same.
+        This is an open effort.{" "}
+        <Link href="https://github.com/aidenybai/formaljs">The repository</Link> collects formal
+        patches for packages. Each one is a model of what must always be true, and a patch that
+        makes it true. To suggest a package,{" "}
+        <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>.
+        To formalize one,{" "}
+        <Link href="https://github.com/aidenybai/formaljs#contribute">send a pull request</Link>.
+        Every pull request is checked before it merges.
       </p>
       <p className="text-foreground">It&rsquo;s time to formalize all JavaScript.</p>
       <div className="mt-4 flex flex-col gap-2">

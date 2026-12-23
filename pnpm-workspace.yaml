@@ -1,2 +1,5 @@
 packages:
-  - "packages/*"
+  - packages/*
+
+patchedDependencies:
+  semver@7.8.6: patches/semver@7.8.6.patch

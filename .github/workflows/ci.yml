@@ -28,3 +28,17 @@ jobs:
       - run: pnpm check
       - run: pnpm typecheck
       - run: pnpm build
+
+  verify:
+    name: verify formal patches
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify

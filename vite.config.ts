@@ -7,6 +7,7 @@ export default defineConfig({
   fmt: {
     semi: true,
     singleQuote: false,
+    ignorePatterns: ["packages/website/src/bug-map/bugs.json"],
   },
   lint: {
     plugins: ["eslint", "typescript", "unicorn", "oxc", "import"],

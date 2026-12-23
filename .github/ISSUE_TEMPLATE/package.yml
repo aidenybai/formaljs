@@ -1,0 +1,23 @@
+name: Suggest a package
+description: Name a package to formalize, and what must always be true about it
+title: "[package]: "
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      placeholder: semver@7.8.6
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: What must always be true
+      placeholder: minVersion returns the lowest version that the range allows
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: An input that breaks it
+      description: Leave this empty if you don't know of one.

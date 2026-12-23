@@ -8,7 +8,8 @@
     "fmt": "vp fmt",
     "lint": "vp lint",
     "check": "vp check",
-    "typecheck": "pnpm --filter @formaljs/website typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "verify": "pnpm --filter @formaljs/formalized verify"
   },
   "devDependencies": {
     "vite-plus": "1.11.0"

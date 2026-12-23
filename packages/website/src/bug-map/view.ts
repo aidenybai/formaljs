@@ -1,0 +1,231 @@
+import { type Bug, type BugMarker, createBugScene, drawBugMap, getFeaturedBugs } from "./scene";
+
+const BUGS_URL = "https://www.tla-ts.com/bugs";
+const DRAG_PX = 4;
+const ZOOM_STEP = 1.25;
+const LABEL_CLASS_NAME =
+  "group absolute top-0 left-0 flex min-h-[44px] min-w-[44px] cursor-pointer justify-center transition-opacity duration-300 ease-out select-none data-active:z-10";
+const NAME_CLASS_NAME =
+  "flex max-w-[260px] flex-col gap-0.5 rounded-md border border-transparent px-[8px] py-[4px] font-serif text-sm whitespace-nowrap text-foreground italic [text-shadow:0_0_4px_var(--background),0_0_8px_var(--background)] group-data-active:w-max group-data-active:border-faint group-data-active:bg-popover group-data-active:[text-shadow:none]";
+
+const createLabel = (bug: Bug, isFeatured: boolean) => {
+  const link = document.createElement("a");
+  link.href = `${BUGS_URL}/${bug.slug}`;
+  link.draggable = false;
+  link.className = `${LABEL_CLASS_NAME} ${isFeatured ? "items-start" : "items-end"}`;
+  const title = bug.title.replaceAll("`", "");
+  link.setAttribute("aria-label", `${bug.project}. ${title}`);
+  const body = document.createElement("span");
+  body.className = NAME_CLASS_NAME;
+  const name = document.createElement("span");
+  name.className = "flex items-center justify-center gap-1.5 group-data-active:justify-start";
+  if (bug.logo) {
+    const logo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    logo.setAttribute("viewBox", bug.logo.viewBox);
+    logo.setAttribute("class", "size-[14px] shrink-0 fill-current text-muted-foreground");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", bug.logo.path);
+    logo.append(path);
+    name.append(logo);
+  }
+  const project = document.createElement("span");
+  project.className = "truncate";
+  project.textContent = bug.project;
+  name.append(project);
+  const summary = document.createElement("span");
+  summary.className =
+    "hidden text-left font-sans text-xs whitespace-normal text-prose not-italic group-data-active:block";
+  summary.textContent = title;
+  body.append(name, summary);
+  link.append(body);
+  return link;
+};
+
+export const mountBugMap = (figure: HTMLElement) => {
+  const canvas = figure.querySelector("canvas");
+  const layer = canvas?.parentElement;
+  const rotate = figure.querySelector<HTMLButtonElement>("[data-action=rotate]");
+  const zoomIn = figure.querySelector<HTMLButtonElement>("[data-action=zoom-in]");
+  const zoomOut = figure.querySelector<HTMLButtonElement>("[data-action=zoom-out]");
+  const reset = figure.querySelector<HTMLButtonElement>("[data-action=reset]");
+  if (!canvas || !layer || !rotate || !zoomIn || !zoomOut || !reset) return;
+
+  const plot = createBugScene();
+  const featured = getFeaturedBugs();
+  const labels = new Map<Bug, HTMLAnchorElement>();
+  const rotation = { yaw: 0, pitch: 0 };
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let markers: BugMarker[] = [];
+  let hovered: Bug | undefined;
+  let zoom = 1;
+  let isRotating = true;
+  let isInView = false;
+  let frame = 0;
+  let drag: { left: number; top: number; yaw: number; pitch: number; didMove: boolean } | undefined;
+
+  const draw = () => {
+    markers = drawBugMap({ canvas, rotation, zoom, plot, featured, hovered, labels });
+  };
+
+  const updateRotation = () => {
+    cancelAnimationFrame(frame);
+    if (!isRotating || !isInView || reducedMotion.matches || hovered) return;
+    let previous = performance.now();
+    frame = requestAnimationFrame(function turn(now) {
+      rotation.yaw += (now - previous) * 0.00022;
+      previous = now;
+      draw();
+      frame = requestAnimationFrame(turn);
+    });
+  };
+
+  const setRotating = (next: boolean) => {
+    isRotating = next;
+    figure.toggleAttribute("data-paused", !next);
+    rotate.setAttribute("aria-label", next ? "Pause rotation" : "Start rotation");
+    updateRotation();
+  };
+
+  const setZoom = (next: number) => {
+    zoom = next;
+    zoomIn.disabled = zoom >= 4;
+    zoomOut.disabled = zoom <= 0.5;
+    draw();
+  };
+
+  const setHovered = (next: Bug | undefined) => {
+    if (next === hovered) return;
+    if (hovered) {
+      labels.get(hovered)?.removeAttribute("data-active");
+      if (!featured.includes(hovered)) {
+        labels.get(hovered)?.remove();
+        labels.delete(hovered);
+      }
+    }
+    hovered = next;
+    if (next) {
+      if (!labels.has(next)) addLabel(next);
+      labels.get(next)?.setAttribute("data-active", "");
+    }
+    canvas.style.cursor = next ? "pointer" : "";
+    draw();
+    updateRotation();
+  };
+
+  const addLabel = (bug: Bug) => {
+    const link = createLabel(bug, featured.includes(bug));
+    let press = { left: 0, top: 0 };
+    link.addEventListener("pointerdown", (event) => {
+      press = { left: event.clientX, top: event.clientY };
+    });
+    link.addEventListener("click", (event) => {
+      if (event.detail === 0) return;
+      if (Math.hypot(event.clientX - press.left, event.clientY - press.top) >= DRAG_PX)
+        event.preventDefault();
+    });
+    link.addEventListener("focus", () => {
+      setRotating(false);
+      if (link.matches(":focus-visible")) setHovered(bug);
+    });
+    link.addEventListener("blur", () => setHovered(undefined));
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") setHovered(bug);
+    });
+    link.addEventListener("pointerleave", () => setHovered(undefined));
+    labels.set(bug, link);
+    layer.append(link);
+  };
+
+  const pick = (event: PointerEvent) => {
+    const bounds = canvas.getBoundingClientRect();
+    let distance = event.pointerType === "touch" ? 20 : 9;
+    let closest: Bug | undefined;
+    for (const point of markers) {
+      const gap = Math.hypot(
+        event.clientX - bounds.left - point.left,
+        event.clientY - bounds.top - point.top,
+      );
+      if (gap > distance) continue;
+      closest = point.bug;
+      distance = gap;
+    }
+    return closest;
+  };
+
+  const resetView = () => {
+    rotation.yaw = 0;
+    rotation.pitch = 0;
+    setRotating(false);
+    setHovered(undefined);
+    setZoom(1);
+  };
+
+  canvas.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    setRotating(false);
+    canvas.setPointerCapture(event.pointerId);
+    drag = { left: event.clientX, top: event.clientY, ...rotation, didMove: false };
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!event.isPrimary) return;
+    if (!drag) {
+      if (event.pointerType === "mouse") setHovered(pick(event));
+      return;
+    }
+    const across = event.clientX - drag.left;
+    const down = event.clientY - drag.top;
+    if (!drag.didMove && Math.hypot(across, down) < DRAG_PX) return;
+    if (!drag.didMove) setHovered(undefined);
+    drag.didMove = true;
+    rotation.yaw = drag.yaw + across / 180;
+    rotation.pitch = drag.pitch - down / 180;
+    draw();
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (!event.isPrimary || !drag || drag.didMove) return;
+    const bug = pick(event);
+    if (!bug) return;
+    const href = `${BUGS_URL}/${bug.slug}`;
+    if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener");
+    else location.assign(href);
+  });
+  canvas.addEventListener("touchend", (event) => event.preventDefault());
+  canvas.addEventListener("lostpointercapture", () => {
+    drag = undefined;
+  });
+  canvas.addEventListener("pointerleave", (event) => {
+    const target = event.relatedTarget;
+    const isOverLabel =
+      target instanceof Node && [...labels.values()].some((label) => label.contains(target));
+    if (!isOverLabel) setHovered(undefined);
+  });
+  canvas.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") return resetView();
+    const across = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
+    const down = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+    if (!across && !down) return;
+    event.preventDefault();
+    rotation.yaw += across / 8;
+    rotation.pitch -= down / 8;
+    setRotating(false);
+    setHovered(undefined);
+    draw();
+  });
+  rotate.addEventListener("click", () => setRotating(!isRotating));
+  zoomIn.addEventListener("click", () => setZoom(zoom * ZOOM_STEP));
+  zoomOut.addEventListener("click", () => setZoom(zoom / ZOOM_STEP));
+  reset.addEventListener("click", resetView);
+  reducedMotion.addEventListener("change", updateRotation);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  new IntersectionObserver(
+    (entries) => {
+      isInView = entries[entries.length - 1].isIntersecting;
+      updateRotation();
+    },
+    { threshold: 0.25 },
+  ).observe(canvas);
+
+  for (const bug of featured) addLabel(bug);
+  new ResizeObserver(draw).observe(canvas);
+  figure.dataset.state = "ready";
+};
