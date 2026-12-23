@@ -41,8 +41,10 @@ const MIN_SPACING = 0.35;
 const MAX_LINK = 0.28;
 const LABEL_GAP_PX = 10;
 const ACTIVE_GAP_PX = 18;
+// How far the map reaches from its center. It stays the same, so that the map keeps its size.
+const REACH = 0.97;
 
-const positions = bugPoints.map((point) => {
+const offCenter = bugPoints.map((point) => {
   const horizontal = (point[2] * Math.cos(ROLL) - point[1] * Math.sin(ROLL)) / RADIUS;
   const vertical = (point[1] * Math.cos(ROLL) + point[2] * Math.sin(ROLL)) / RADIUS;
   return {
@@ -51,6 +53,19 @@ const positions = bugPoints.map((point) => {
     depth: -point[0] / RADIUS,
   };
 });
+
+const getMiddle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+const middle = {
+  horizontal: getMiddle(offCenter.map((position) => position.horizontal)),
+  vertical: getMiddle(offCenter.map((position) => position.vertical)),
+  depth: getMiddle(offCenter.map((position) => position.depth)),
+};
+// Centered, so that the map turns in place.
+const positions = offCenter.map((position) => ({
+  horizontal: position.horizontal - middle.horizontal,
+  vertical: position.vertical - middle.vertical,
+  depth: position.depth - middle.depth,
+}));
 
 export const places = positions.map(({ horizontal, vertical, depth }): Place => [
   horizontal,
@@ -111,34 +126,20 @@ export const projectBugs = (points: BugMarker[], view: View) => {
   const sine = Math.sin(view.rotation.yaw);
   const tilt = Math.sin(view.rotation.pitch);
   const level = Math.cos(view.rotation.pitch);
-  let west = Infinity;
-  let east = -Infinity;
-  let north = Infinity;
-  let south = -Infinity;
+  const scale = Math.min(view.width * 0.43, view.height * 0.4) * (view.zoom / REACH);
+  const top = view.height * 0.47;
   for (const [index, position] of positions.entries()) {
     const distance = position.depth * cosine - position.horizontal * sine;
     const depth = position.vertical * tilt + distance * level;
     const perspective = 1 / (1 - depth * 0.5);
-    const left = (position.horizontal * cosine + position.depth * sine) * perspective;
-    const top = (position.vertical * level - distance * tilt) * perspective;
-    west = Math.min(west, left);
-    east = Math.max(east, left);
-    north = Math.min(north, top);
-    south = Math.max(south, top);
+    const across = position.horizontal * cosine + position.depth * sine;
+    const down = position.vertical * level - distance * tilt;
     const point = points[index];
-    point.left = left;
-    point.top = top;
+    point.left = view.width / 2 + across * perspective * scale;
+    point.top = top + down * perspective * scale;
     point.depth = depth;
   }
-  const fit = Math.min((view.width * 0.86) / (east - west), (view.height * 0.8) / (south - north));
-  const scale = fit * view.zoom;
-  const center = { left: (west + east) / 2, top: (north + south) / 2 };
-  const middle = view.height * 0.47;
-  for (const point of points) {
-    point.left = view.width / 2 + (point.left - center.left) * scale;
-    point.top = middle + (point.top - center.top) * scale;
-  }
-  return { center, scale, middle };
+  return { scale, top };
 };
 
 interface Labels {

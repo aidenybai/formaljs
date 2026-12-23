@@ -41,7 +41,7 @@ export const BugMap = () => (
   <figure
     id="bug-map"
     aria-label="Map of the bugs TLA-ts found"
-    className="group/map relative mt-16 mb-10 flex h-[min(100vw+10rem,44rem)] w-full flex-col text-sm lg:sticky lg:top-0 lg:z-40 lg:my-0 lg:h-svh"
+    className="group/map relative mt-16 mb-10 flex h-[min(100vw+10rem,44rem)] w-full flex-col text-sm lg:sticky lg:top-0 lg:z-40 lg:my-0 lg:h-svh lg:transition-opacity lg:duration-500 lg:ease-out lg:data-dimmed:opacity-25"
   >
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
       <p className="absolute inset-0 hidden place-items-center text-muted-foreground group-data-[state=failed]/map:grid">

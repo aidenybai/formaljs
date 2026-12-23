@@ -21,6 +21,12 @@ const FEATURED_SIZE = 2;
 const FOCUS_SIZE = 2.2;
 const IGNITION_SPEED = 1.3;
 const IGNITED = 4;
+// The map drifts from side to side, this far in radians and once in this many seconds.
+const DRIFT = 0.38;
+const DRIFT_SECONDS = 26;
+// How far the reader scrolls before the map beside the text dims.
+const DIM_AFTER_PX = 24;
+const GLIDE_WITHIN_MS = 100;
 // --background in globals.css.
 const DARK_PAPER: Place = [0.039, 0.039, 0.039];
 const LIGHT_PAPER: Place = [1, 1, 1];
@@ -120,11 +126,18 @@ export const mountBugMap = (figure: HTMLElement) => {
   const rotation = { yaw: 0, pitch: 0 };
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const darkTheme = matchMedia("(prefers-color-scheme: dark)");
+  const isBesideText = matchMedia("(min-width: 64rem)");
   let hovered: Bug | undefined;
   let zoom = 1;
   let isRotating = true;
   let isInView = false;
+  let isDimmed = false;
   let frame = 0;
+  // How much of its full speed the drift has, so that it starts and stops gently.
+  let pace = 0;
+  let phase = 0;
+  // How fast the map still turns after a drag, in radians a second.
+  const glide = { yaw: 0, pitch: 0, at: 0 };
   let drag: { left: number; top: number; yaw: number; pitch: number; didMove: boolean } | undefined;
 
   const getTarget = (index: number) => {
@@ -192,13 +205,24 @@ export const mountBugMap = (figure: HTMLElement) => {
     frame = requestAnimationFrame(function step(now) {
       const seconds = Math.min(0.05, (now - previous) / 1000);
       previous = now;
-      const isTurning = isRotating && isInView && !hovered;
+      const isTurning = isRotating && isInView && !hovered && !isDimmed;
       const isIgniting = isInView && clock * IGNITION_SPEED < 2.4;
-      if (isTurning) rotation.yaw += seconds * 0.22;
-      if (isTurning || isIgniting) clock += seconds;
+      pace += (Number(isTurning) - pace) * (1 - Math.exp(-seconds * (isTurning ? 3 : 6)));
+      const nextPhase = phase + (seconds * pace * 2 * Math.PI) / DRIFT_SECONDS;
+      rotation.yaw += DRIFT * (Math.sin(nextPhase) - Math.sin(phase));
+      phase = nextPhase;
+      clock += seconds * (isIgniting ? 1 : pace);
+      const isGliding = !drag && Math.hypot(glide.yaw, glide.pitch) > 0.01;
+      if (isGliding) {
+        rotation.yaw += glide.yaw * seconds;
+        rotation.pitch += glide.pitch * seconds;
+        glide.yaw *= Math.exp(-seconds * 4);
+        glide.pitch *= Math.exp(-seconds * 4);
+      }
       const isSettled = settle(1 - Math.exp(-seconds * 12));
       draw();
-      if (isTurning || isIgniting || !isSettled) frame = requestAnimationFrame(step);
+      const isMoving = isTurning || isIgniting || isGliding || pace > 0.01;
+      if (isMoving || !isSettled) frame = requestAnimationFrame(step);
     });
   };
 
@@ -206,6 +230,13 @@ export const mountBugMap = (figure: HTMLElement) => {
     isRotating = next;
     figure.toggleAttribute("data-paused", !next);
     rotate.setAttribute("aria-label", next ? "Pause rotation" : "Start rotation");
+    update();
+  };
+
+  const setDimmed = (next: boolean) => {
+    if (next === isDimmed) return;
+    isDimmed = next;
+    figure.toggleAttribute("data-dimmed", next);
     update();
   };
 
@@ -278,6 +309,10 @@ export const mountBugMap = (figure: HTMLElement) => {
   const resetView = () => {
     rotation.yaw = 0;
     rotation.pitch = 0;
+    glide.yaw = 0;
+    glide.pitch = 0;
+    pace = 0;
+    phase = 0;
     setRotating(false);
     setHovered(undefined);
     setZoom(1);
@@ -332,6 +367,9 @@ export const mountBugMap = (figure: HTMLElement) => {
   canvas.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     setRotating(false);
+    pace = 0;
+    glide.yaw = 0;
+    glide.pitch = 0;
     canvas.setPointerCapture(event.pointerId);
     drag = { left: event.clientX, top: event.clientY, ...rotation, didMove: false };
   });
@@ -346,8 +384,14 @@ export const mountBugMap = (figure: HTMLElement) => {
     if (!drag.didMove && Math.hypot(across, down) < DRAG_PX) return;
     if (!drag.didMove) setHovered(undefined);
     drag.didMove = true;
-    rotation.yaw = drag.yaw + across / 180;
-    rotation.pitch = drag.pitch - down / 180;
+    const yaw = drag.yaw + across / 180;
+    const pitch = drag.pitch - down / 180;
+    const seconds = Math.max(0.008, (event.timeStamp - glide.at) / 1000);
+    glide.yaw += ((yaw - rotation.yaw) / seconds - glide.yaw) * 0.4;
+    glide.pitch += ((pitch - rotation.pitch) / seconds - glide.pitch) * 0.4;
+    glide.at = event.timeStamp;
+    rotation.yaw = yaw;
+    rotation.pitch = pitch;
     draw();
   });
   canvas.addEventListener("pointerup", (event) => {
@@ -359,8 +403,14 @@ export const mountBugMap = (figure: HTMLElement) => {
     else location.assign(href);
   });
   canvas.addEventListener("touchend", (event) => event.preventDefault());
-  canvas.addEventListener("lostpointercapture", () => {
+  canvas.addEventListener("lostpointercapture", (event) => {
     drag = undefined;
+    // A pointer that rests before it lets go leaves the map where it is.
+    if (reducedMotion.matches || event.timeStamp - glide.at > GLIDE_WITHIN_MS) {
+      glide.yaw = 0;
+      glide.pitch = 0;
+    }
+    update();
   });
   canvas.addEventListener("pointerleave", (event) => {
     const target = event.relatedTarget;
@@ -380,6 +430,16 @@ export const mountBugMap = (figure: HTMLElement) => {
     setHovered(undefined);
     draw();
   });
+  // Dims the map while the reader scrolls the text beside it, until they come back to the map.
+  const dimOnScroll = () => {
+    const isInUse = figure.matches(":hover, :focus-within");
+    setDimmed(isBesideText.matches && scrollY > DIM_AFTER_PX && (isDimmed || !isInUse));
+  };
+  addEventListener("scroll", dimOnScroll, { passive: true });
+  isBesideText.addEventListener("change", dimOnScroll);
+  figure.addEventListener("pointerenter", () => setDimmed(false));
+  figure.addEventListener("focusin", () => setDimmed(false));
+
   rotate.addEventListener("click", () => setRotating(!isRotating));
   zoomIn.addEventListener("click", () => setZoom(zoom * ZOOM_STEP));
   zoomOut.addEventListener("click", () => setZoom(zoom / ZOOM_STEP));

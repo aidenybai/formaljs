@@ -22,10 +22,9 @@ export interface Frame {
   height: number;
   yaw: number;
   pitch: number;
-  // The middle of the map, its scale, and the height that the middle sits at.
-  center: { left: number; top: number };
+  // How large the map is, and the height that its center sits at.
   scale: number;
-  middle: number;
+  top: number;
   ignition: number;
   ripple: { place: Place; age: number };
   head: { place: Place; at: number; power: number };
@@ -194,7 +193,7 @@ export const createRenderer = (
       Math.cos(frame.pitch),
       Math.sin(frame.pitch),
     );
-    gl.uniform4f(locate("frame"), frame.center.left, frame.center.top, frame.scale, frame.middle);
+    gl.uniform2f(locate("frame"), frame.scale, frame.top);
     gl.uniform1f(locate("ignition"), frame.ignition);
     gl.uniform4f(locate("ripple"), ...frame.ripple.place, frame.ripple.age);
     gl.uniform4f(locate("head"), ...frame.head.place, frame.head.power);

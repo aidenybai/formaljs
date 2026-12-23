@@ -4,7 +4,7 @@ const COMMON = /* glsl */ `#version 300 es
 precision highp float;
 uniform vec2 view;
 uniform vec4 turn;
-uniform vec4 frame;
+uniform vec2 frame;
 uniform float ignition;
 uniform vec4 ripple;
 uniform vec4 head;
@@ -21,7 +21,7 @@ vec3 rotate(vec3 spot) {
 vec3 place(vec3 spot) {
   vec3 seen = rotate(spot);
   float near = 1.0 / (1.0 - seen.z * 0.5);
-  return vec3(view.x * 0.5 + (seen.x * near - frame.x) * frame.z, frame.w + (seen.y * near - frame.y) * frame.z, seen.z);
+  return vec3(view.x * 0.5 + seen.x * near * frame.x, frame.y + seen.y * near * frame.x, seen.z);
 }
 vec4 toClip(vec3 spot) {
   return vec4(spot.x / view.x * 2.0 - 1.0, 1.0 - spot.y / view.y * 2.0, -spot.z * 0.6, 1.0);
@@ -203,7 +203,7 @@ void main() {
   float reach = distance(center, origin);
   float flash = getFlash(reach) * getFire(reach) * step(ignition, 3.0) + getRipple(center);
   strength = isComet > 0.5 ? head.w : state.x * (0.1 * getFire(reach) + 0.55 * flash);
-  float wide = isComet > 0.5 ? 58.0 : size * frame.z * (2.2 + 2.0 * flash) * state.y;
+  float wide = isComet > 0.5 ? 58.0 : size * frame.x * (2.2 + 2.0 * flash) * state.y;
   spot = corner;
   gl_Position = strength < 0.01 ? vec4(2.0) : toClip(vec3(seen.xy + corner * wide, seen.z));
 }
