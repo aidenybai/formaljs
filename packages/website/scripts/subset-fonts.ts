@@ -1,17 +1,17 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import subsetFont from "subset-font";
+import { FONT_TEXT } from "../src/lib/font-text.ts";
 
 const PACKAGE_DIRECTORY = join(import.meta.dirname, "..");
 const GENERATED_DIRECTORY = join(PACKAGE_DIRECTORY, "src/generated");
-const TEXT = `${Array.from({ length: 95 }, (_code, index) => String.fromCodePoint(0x20 + index)).join("")}\u00a0\u2018\u2019\u201c\u201d\u2026`;
 
 const FONTS = [
   {
     family: "Inter",
     fileName: "inter.woff2",
     source: "node_modules/inter-ui/variable/InterVariable.woff2",
-    text: TEXT,
+    text: FONT_TEXT,
     weight: "400 600",
     variationAxes: { wght: { min: 400, max: 600 }, opsz: 16 },
   },
@@ -19,7 +19,7 @@ const FONTS = [
     family: "TeX Gyre Schola",
     fileName: "schola.woff2",
     source: "fonts/tex-gyre-schola/texgyreschola-regular.otf",
-    text: TEXT,
+    text: FONT_TEXT,
     weight: "400",
     variationAxes: undefined,
   },
