@@ -11,6 +11,8 @@ A formal patch has two parts:
 - A model in `packages/formalized/[package]/[behavior].tla.ts`, which imports the published package and states what must always be true
 - A patch in `patches/`, which pnpm applies when it installs the package
 
+To do this with a coding agent, tell it: `Read https://formaljs.com/llms.txt and follow it.`
+
 To suggest a package, [open an issue](https://github.com/aidenybai/formaljs/issues/new/choose). To formalize one, send a pull request:
 
 1. Add the package to `packages/formalized/package.json` at an exact version, and run `pnpm install`.

@@ -1,0 +1,70 @@
+# Formal JavaScript
+
+> All JavaScript should be formally verified. This project collects formal models of npm packages, and patches for the packages that break them.
+
+You are helping someone formalize one npm package. You write a model of what must always be true about it, run the model against the published package, and patch the package if the model finds a bug. The result is a pull request to https://github.com/aidenybai/formaljs.
+
+## Before you start
+
+1. Read https://www.tla-ts.com/llms.txt and install the skill it names. TLA-ts is the checker, and the skill explains how to write a model.
+2. List the folders in https://github.com/aidenybai/formaljs/tree/main/packages/formalized. These packages already have models.
+3. Read the open issues at https://github.com/aidenybai/formaljs/issues. They name packages that people want formalized.
+4. If the person asked you to audit or submit a model, go to that section. Otherwise, if they haven't named a package, suggest three packages and let them choose. Prefer a package with pure functions and few dependencies, whose documentation states a rule you can check.
+
+## Set up
+
+Use Node 24 and pnpm 10. Fork the repository, then run these in your clone:
+
+```shell
+pnpm install
+pnpm verify
+```
+
+`pnpm verify` runs every model. It must pass before you change anything.
+
+## Write the model
+
+1. Add the package at an exact version:
+
+   ```shell
+   pnpm --filter @formaljs/formalized add --save-exact [package]@[version]
+   ```
+
+2. Create `packages/formalized/[package]/[behavior].tla.ts`. Follow `packages/formalized/semver/min-version.tla.ts`.
+3. Import the published package. Don't copy its code into the model, because then you check the copy.
+4. Take the rule from the package's documentation or its tests. Don't invent one. If the documentation doesn't settle what's correct, ask the person.
+5. Run `pnpm verify`.
+
+If the model fails, reproduce the failure in plain Node with the published package. If it doesn't reproduce, the model is wrong, so fix the model.
+
+If the model passes, break the rule on purpose and confirm that it fails. Then undo that. A model that can't fail checks nothing. A passing model is still worth sending, without a patch.
+
+## Patch the bug
+
+If the bug is a security vulnerability, stop. Don't open a public issue or pull request. Tell the person, and help them report it privately through the package's security policy.
+
+Otherwise:
+
+1. Save the output of the failing `pnpm verify`. The pull request needs it.
+2. Run `pnpm patch [package]@[version]` and fix the bug in the folder it prints. Change as little as you can.
+3. Run the `pnpm patch-commit` command it prints. This writes the patch to `patches/`.
+4. Run `pnpm verify`. Every model must pass.
+
+## Audit a model
+
+Skip this section unless the person asked for an audit.
+
+1. Let the person choose a model from `packages/formalized`, and set up the repository.
+2. Read the package's documentation, and confirm that the rule in the model matches it.
+3. Remove the package's patch from `patchedDependencies` in `pnpm-workspace.yaml`, run `pnpm install`, and confirm that the model fails. Then put the patch back.
+4. Look for inputs that the model leaves out. Add the ones that matter and run `pnpm verify`.
+5. If you find a mistake, send a pull request that fixes the model. If you don't, tell the person what you checked.
+
+## Submit a model
+
+1. Run `pnpm verify`, `pnpm check` and `pnpm typecheck`. All three must pass.
+2. Show the person the rule, the failing steps and the patch. Ask before you open anything in public.
+3. Open a pull request to `aidenybai/formaljs` with the package and version, what must always be true, the failing output without the patch, and a link to the upstream issue or pull request.
+4. Offer to send the same fix to the package's own repository. Follow its contributing guide.
+
+Report what you checked and no more. A passing model covers the rule and the values you gave it, not the whole package.

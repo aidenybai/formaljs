@@ -1,3 +1,4 @@
+import { AgentPrompt } from "./components/agent-prompt";
 import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
 import { Logo } from "./components/logo";
@@ -35,11 +36,10 @@ export const Page = () => (
       </Paragraph>
       <Paragraph>
         We have decades of software to go back and get right. To help,{" "}
-        <Link href="https://github.com/aidenybai/formaljs#contribute">send a PR</Link> that
-        formalizes a package, or{" "}
         <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
-        for one you want formalized.
+        for a package you want formalized, or give this to your agent:
       </Paragraph>
+      <AgentPrompt />
       <Paragraph className="text-foreground">
         It&rsquo;s time to formalize all JavaScript!!
       </Paragraph>

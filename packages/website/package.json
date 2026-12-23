@@ -11,6 +11,7 @@
     "font": "node scripts/subset-fonts.ts"
   },
   "dependencies": {
+    "@pierre/icons": "^0.9.0",
     "cn": "^0.5.2",
     "fast-justify": "0.0.7",
     "harfbuzzjs": "1.6.4",

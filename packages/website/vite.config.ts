@@ -10,7 +10,7 @@ const fillRoot = async (html: string, server: ViteDevServer) => {
   return html.replace(ROOT, () => `<div id="root">${page.getHtml()}</div>`);
 };
 
-// Renders the page to static HTML. Only the bug map and the tooltip ship JavaScript.
+// Renders the page to static HTML. Only the bug map, the tooltip and the copy button ship JavaScript.
 const prerender = (): Plugin => ({
   name: "prerender",
   hotUpdate(update) {
@@ -45,6 +45,8 @@ const prerender = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), prerender()],
+  // Node can't import the icons, because the package leaves out file extensions.
+  ssr: { noExternal: ["@pierre/icons"] },
   // The page preloads its fonts, so they must stay files.
   build: { assetsInlineLimit: 0 },
 });

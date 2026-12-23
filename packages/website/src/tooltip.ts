@@ -34,3 +34,4 @@ if (logo && button) {
     if (event.key === "Escape") setOpen(false);
   });
 }
+export {};

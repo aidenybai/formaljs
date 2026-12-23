@@ -43,6 +43,9 @@
   --muted-foreground: #636363;
   --muted: #f2f2f2;
   --popover: #fff;
+  --card: #fff;
+  --shadow-edge: #0000000f;
+  --shadow-soft: #0000000a;
   --destructive: oklch(57.7% 0.245 27.325);
   --border: rgb(0 0 0 / 0.09);
   --input: #d9d9d9;
@@ -58,6 +61,9 @@
     --muted-foreground: #a1a1a1;
     --muted: #1a1a1a;
     --popover: #171717;
+    --card: #111111;
+    --shadow-edge: #ffffff17;
+    --shadow-soft: #00000066;
     --destructive: oklch(70.4% 0.191 22.216);
     --border: rgb(255 255 255 / 0.1);
     --input: #2e2e2e;
@@ -76,6 +82,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-popover: var(--popover);
+  --color-card: var(--card);
+  --shadow-raised:
+    0 0 0 1px var(--shadow-edge), 0 1px 2px -1px var(--shadow-edge), 0 2px 4px 0 var(--shadow-soft);
+  --ease-raise: cubic-bezier(0.6, 0.6, 0, 1);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-prose: var(--prose);
@@ -104,5 +114,44 @@
   }
   ::selection {
     @apply bg-foreground/15;
+  }
+}
+
+/* The raised surfaces of tla-ts.com. */
+@utility raised {
+  &::before {
+    background-color: var(--raise-fill);
+    box-shadow: var(--raise-shadow);
+  }
+  &:hover::before,
+  &[aria-expanded="true"]::before {
+    box-shadow: var(--raise-lifted, var(--raise-shadow));
+    filter: var(--raise-lit, none);
+  }
+  &:active:not([aria-haspopup])::before {
+    box-shadow: var(--raise-shadow);
+  }
+}
+
+@utility raised-outline {
+  --raise-fill: var(--background);
+  --raise-shadow:
+    inset 0 -1px 0 rgb(0 0 0 / 0.05), inset 0 -6px 12px -6px rgb(0 0 0 / 0.035),
+    0 0 0 1px rgb(0 0 0 / 0.07), 0 0.5px 0.5px rgb(0 0 0 / 0.05), 0 2px 2px -1px rgb(0 0 0 / 0.035),
+    0 5px 5px -2.5px rgb(0 0 0 / 0.025), 0 12px 12px -6px rgb(0 0 0 / 0.012);
+  --raise-lifted:
+    inset 0 -1px 0 rgb(0 0 0 / 0.05), inset 0 -6px 12px -6px rgb(0 0 0 / 0.035),
+    0 0 0 1px rgb(0 0 0 / 0.09), 0 1px 1px -0.5px rgb(0 0 0 / 0.06),
+    0 3px 3px -1.5px rgb(0 0 0 / 0.045), 0 8px 8px -4px rgb(0 0 0 / 0.035),
+    0 16px 16px -8px rgb(0 0 0 / 0.02);
+  @variant dark {
+    --raise-fill: color-mix(in oklch, var(--background), white 4%);
+    --raise-shadow:
+      inset 0 8px 24px -4px rgb(255 255 255 / 0.04), inset 0 -4px 12px -4px rgb(255 255 255 / 0.05),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 0.5px 0.5px rgb(0 0 0 / 0.16),
+      0 2px 2px -1px rgb(0 0 0 / 0.12), 0 5px 5px -2.5px rgb(0 0 0 / 0.08),
+      0 12px 12px -6px rgb(0 0 0 / 0.05);
+    --raise-lifted: initial;
+    --raise-lit: brightness(1.3);
   }
 }
