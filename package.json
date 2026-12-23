@@ -1,0 +1,17 @@
+{
+  "name": "@formaljs/monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp run @formaljs/website#dev",
+    "build": "vp run @formaljs/website#build",
+    "fmt": "vp fmt",
+    "lint": "vp lint",
+    "check": "vp check",
+    "typecheck": "pnpm --filter @formaljs/website typecheck"
+  },
+  "devDependencies": {
+    "vite-plus": "1.11.0"
+  },
+  "packageManager": "pnpm@10.12.1"
+}

@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "./generated/fonts.css";
+
+/* Arial with the width of Inter's letters and the height of its lines, and Times New Roman with
+   those of TeX Gyre Schola, so that text keeps its rows and its baseline when the fonts load. */
+@font-face {
+  font-family: "Inter Fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("LiberationSans"), local("Arimo Regular"),
+    local("Arimo-Regular");
+  font-weight: 100 449;
+  size-adjust: 106.63%;
+  ascent-override: 90.97%;
+  descent-override: 22.51%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("LiberationSans"), local("Arimo Regular"),
+    local("Arimo-Regular");
+  font-weight: 450 549;
+  size-adjust: 108.03%;
+  ascent-override: 89.79%;
+  descent-override: 22.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Schola Fallback";
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"),
+    local("LiberationSerif"), local("Tinos"), local("Tinos-Regular");
+  font-weight: 100 599;
+  size-adjust: 113.39%;
+  ascent-override: 100.54%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --background: #fff;
+  --foreground: #1f1f1f;
+  --muted: #f2f2f2;
+  --muted-foreground: #636363;
+  --border: rgb(0 0 0 / 0.09);
+  --input: #d9d9d9;
+  --ring: #6b6b6b;
+  --prose: #383838;
+  --faint: #6b6b6b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --muted: #1a1a1a;
+    --muted-foreground: #a1a1a1;
+    --border: rgb(255 255 255 / 0.1);
+    --input: #2e2e2e;
+    --ring: #8a8a8a;
+    --prose: #c2c2c2;
+    --faint: #8a8a8a;
+  }
+}
+
+@theme inline {
+  --font-sans:
+    "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "TeX Gyre Schola", "Schola Fallback", Georgia, serif;
+  --font-hand: "Caveat", cursive;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-prose: var(--prose);
+  --color-faint: var(--faint);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  html {
+    @apply bg-background font-sans text-[16px]/[1.6] text-foreground antialiased;
+    color-scheme: light dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    @apply bg-foreground/15;
+  }
+}
