@@ -1,0 +1,10 @@
+[
+  {
+    "package": "semver",
+    "version": "7.8.6",
+    "rule": "minVersion skips the parts of a range that no version can match",
+    "model": "semver/min-version.tla.ts",
+    "author": "aidenybai",
+    "date": "2026-12-22"
+  }
+]

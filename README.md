@@ -1,6 +1,6 @@
 # Formal JavaScript
 
-All JavaScript should be formally verified. This repo collects models of npm packages, and patches for the ones that break them. semver is the first.
+An open index of formally verified JavaScript. This repo collects models of npm packages, and patches for the ones that break them. semver is the first.
 
 [Read the manifesto](https://formaljs.com)
 
@@ -20,6 +20,7 @@ To suggest a package, [open an issue](https://github.com/aidenybai/formaljs/issu
 3. Run `pnpm verify`. The model should fail, and print the steps that break it. Copy them into your pull request.
 4. Run `pnpm patch [package]@[version]`, fix the bug in the folder it prints, then run the `pnpm patch-commit` command it prints.
 5. Run `pnpm verify` again. Every model must pass.
+6. Add an entry to `packages/formalized/index.json`. It appears on [formaljs.com](https://formaljs.com).
 
 CI runs `pnpm verify` on every pull request. Send the fix to the package's own repository too, and link to it.
 

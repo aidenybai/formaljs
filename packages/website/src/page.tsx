@@ -2,15 +2,28 @@ import { AgentPrompt } from "./components/agent-prompt";
 import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
 import { Logo } from "./components/logo";
+import { PackageIndex } from "./components/package-index";
 import { Paragraph } from "./components/paragraph";
 
 export const Page = () => (
   <div className="mx-auto max-w-[644px] px-6 py-16 text-prose sm:py-28">
     <main className="flex flex-col gap-6 text-pretty">
-      <header className="mb-6 flex items-center gap-2.5">
-        <Logo />
-        <h1 className="font-serif text-[22px]/8 text-foreground">Formal JavaScript</h1>
+      <header className="flex flex-col gap-10">
+        <div className="flex items-center gap-2.5">
+          <Logo />
+          <p className="font-serif text-lg text-foreground">Formal JavaScript</p>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h1 className="font-serif text-[28px]/[1.25] text-balance text-foreground sm:text-[34px]/[1.2]">
+            An open index of formally verified JavaScript.
+          </h1>
+          <p>Verify an npm package with your agent, patch what breaks, and add it to the index.</p>
+        </div>
       </header>
+      <AgentPrompt />
+      <div className="mt-4 mb-10">
+        <PackageIndex />
+      </div>
       <Paragraph className="text-foreground">
         We&rsquo;ve gotten away with writing sloppy software for a very long time.
       </Paragraph>
@@ -35,11 +48,10 @@ export const Page = () => (
         basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </Paragraph>
       <Paragraph>
-        We have decades of software to go back and get right. To help,{" "}
+        We have decades of software to go back and get right. To help, copy the prompt above, or{" "}
         <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
-        for a package you want formalized, or give this to your agent:
+        for a package you want formalized.
       </Paragraph>
-      <AgentPrompt />
       <Paragraph className="text-foreground">
         It&rsquo;s time to formalize all JavaScript!!
       </Paragraph>
