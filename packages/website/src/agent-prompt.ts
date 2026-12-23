@@ -32,7 +32,6 @@ if (root && text && status) {
   let resetTimer = 0;
   const reset = () => {
     clearTimeout(resetTimer);
-    delete root.dataset.copy;
     status.textContent = "";
   };
 
@@ -53,25 +52,24 @@ if (root && text && status) {
     // Selects the prompt, so that the reader can copy it.
     if (result === "failed") getSelection()?.selectAllChildren(text);
     reset();
-    root.dataset.copy = result;
     status.textContent = STATUS_TEXT[result];
     resetTimer = window.setTimeout(reset, RESET_DELAY_MS);
     return result;
   };
-  root.querySelector("[data-copy]")?.addEventListener("click", copyPrompt);
 
-  const link = document.querySelector<HTMLElement>("[data-copy-prompt]");
-  const note = link?.querySelector("[data-note]");
-  let noteTimer = 0;
-  link?.addEventListener("click", async (event) => {
-    event.preventDefault();
-    const result = await copyPrompt();
-    if (result === "failed") root.scrollIntoView({ block: "center" });
-    if (note) note.textContent = result === "copied" ? "Copied" : "Couldn’t copy";
-    link.dataset.result = result;
-    clearTimeout(noteTimer);
-    noteTimer = window.setTimeout(() => delete link.dataset.result, RESET_DELAY_MS);
-  });
+  for (const control of document.querySelectorAll<HTMLElement>("[data-copy-prompt]")) {
+    const note = control.querySelector("[data-note]");
+    let resultTimer = 0;
+    control.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const result = await copyPrompt();
+      if (result === "failed") root.scrollIntoView({ block: "nearest" });
+      if (note) note.textContent = result === "copied" ? "Copied" : "Couldn’t copy";
+      control.dataset.result = result;
+      clearTimeout(resultTimer);
+      resultTimer = window.setTimeout(() => delete control.dataset.result, RESET_DELAY_MS);
+    });
+  }
 }
 
 export {};

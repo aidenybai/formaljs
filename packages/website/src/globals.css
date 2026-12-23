@@ -53,6 +53,8 @@
   --prose: #383838;
   --faint: #6b6b6b;
   --scrollbar: rgb(0 0 0 / 0.15);
+  --primary: #1f1f1f;
+  --primary-foreground: #fff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,6 +74,8 @@
     --prose: #c2c2c2;
     --faint: #8a8a8a;
     --scrollbar: rgb(255 255 255 / 0.2);
+    --primary: #ededed;
+    --primary-foreground: #0a0a0a;
   }
 }
 
@@ -92,6 +96,7 @@
   --color-input: var(--input);
   --color-prose: var(--prose);
   --color-faint: var(--faint);
+  --color-primary-foreground: var(--primary-foreground);
 }
 
 @layer base {
@@ -135,6 +140,25 @@
   }
   &:active:not([aria-haspopup])::before {
     box-shadow: var(--raise-shadow);
+  }
+}
+
+@utility raised-primary {
+  --raise-fill: var(--primary);
+  --raise-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 8px 24px -4px rgb(255 255 255 / 0.1),
+    inset 0 -4px 12px -4px rgb(255 255 255 / 0.06),
+    0 0 0 1px color-mix(in oklch, var(--primary), black 40%), 0 0.5px 0.5px rgb(0 0 0 / 0.08),
+    0 2px 2px -1px rgb(0 0 0 / 0.08), 0 5px 5px -2.5px rgb(0 0 0 / 0.07),
+    0 12px 12px -6px rgb(0 0 0 / 0.05);
+  --raise-lit: brightness(1.25);
+  @variant dark {
+    --raise-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 12px 16px -10px rgb(255 255 255 / 0.7),
+      inset 0 -12px 16px -10px rgb(0 0 0 / 0.24), 0 0 0 1px rgb(0 0 0 / 0.4),
+      0 0.5px 0.5px rgb(0 0 0 / 0.16), 0 2px 2px -1px rgb(0 0 0 / 0.12),
+      0 5px 5px -2.5px rgb(0 0 0 / 0.08), 0 12px 12px -6px rgb(0 0 0 / 0.05);
+    --raise-lit: brightness(1.06);
   }
 }
 

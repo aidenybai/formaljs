@@ -3,6 +3,7 @@ import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
 import { Logo } from "./components/logo";
 import { CopyPrompt } from "./components/copy-prompt";
+import { ProjectLinks } from "./components/project-links";
 import { ScrollFade } from "./components/scroll-fade";
 
 export const Page = () => (
@@ -54,8 +55,8 @@ export const Page = () => (
         <Link href="https://x.com/aidenybai">Aiden Bai</Link>
         <span className="text-muted-foreground">, TLA-ts</span>
       </p>
-      <footer className="mt-4 text-sm pointer-coarse:[&_a]:py-3.5">
-        <Link href="https://github.com/aidenybai/formaljs">GitHub</Link>
+      <footer className="mt-4">
+        <ProjectLinks />
       </footer>
     </article>
     <BugMap />

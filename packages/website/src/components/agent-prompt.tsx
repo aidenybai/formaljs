@@ -1,4 +1,4 @@
-import { IconCheck, IconCopy, IconX } from "@pierre/icons";
+import { CopyIcon } from "./copy-icon";
 
 const GUIDE_URL = "https://formaljs.com/llms.txt";
 const TASKS = [
@@ -6,27 +6,9 @@ const TASKS = [
   { label: "Audit", prompt: `Read ${GUIDE_URL} and audit a model with me.` },
   { label: "Submit", prompt: `Read ${GUIDE_URL} and submit the model I wrote.` },
 ];
-const COPY_ICONS = [
-  {
-    Icon: IconCopy,
-    className:
-      "group-data-[copy=copied]/prompt:scale-50 group-data-[copy=copied]/prompt:opacity-0 group-data-[copy=failed]/prompt:scale-50 group-data-[copy=failed]/prompt:opacity-0",
-  },
-  {
-    Icon: IconCheck,
-    className:
-      "scale-50 opacity-0 group-data-[copy=copied]/prompt:scale-100 group-data-[copy=copied]/prompt:opacity-100",
-  },
-  {
-    Icon: IconX,
-    className:
-      "scale-50 opacity-0 group-data-[copy=failed]/prompt:scale-100 group-data-[copy=failed]/prompt:opacity-100",
-  },
-];
-
 // The Prompt and ToggleGroup of tla-ts.com. src/agent-prompt.ts handles the buttons.
 export const AgentPrompt = () => (
-  <div id="agent-prompt" className="group/prompt flex flex-col gap-3">
+  <div id="agent-prompt" className="flex flex-col gap-3">
     <div
       role="group"
       aria-label="What your agent should do"
@@ -56,20 +38,11 @@ export const AgentPrompt = () => (
       </p>
       <button
         type="button"
-        data-copy
+        data-copy-prompt
         aria-label="Copy the prompt"
-        className="raised raised-outline relative isolate inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:transition-[scale] before:duration-200 before:ease-(--ease-raise) motion-safe:active:before:scale-[0.985] pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
+        className="group/copy raised raised-outline relative isolate inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:transition-[scale] before:duration-200 before:ease-(--ease-raise) motion-safe:active:before:scale-[0.985] pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
       >
-        <span aria-hidden className="grid size-4 place-items-center">
-          {COPY_ICONS.map(({ Icon, className }) => (
-            <span
-              key={className}
-              className={`col-start-1 row-start-1 flex transition-[opacity,scale] duration-200 ease-out motion-reduce:scale-100 ${className}`}
-            >
-              <Icon />
-            </span>
-          ))}
-        </span>
+        <CopyIcon />
       </button>
     </div>
     <span role="status" className="sr-only" />
