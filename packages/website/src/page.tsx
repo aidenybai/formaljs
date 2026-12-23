@@ -34,9 +34,8 @@ export const Page = () => (
       </p>
       <p>
         <Link href="https://www.tla-ts.com">TLA-ts</Link> has found{" "}
-        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link> so far. Most of
-        these are edge cases that nobody thought to write a test for, like a tab being counted as
-        one column or a multiplier overflowing.
+        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>, including Zod,
+        Lodash, and TypeScript itself.
       </p>
       <BugMap />
       <p>
