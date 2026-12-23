@@ -29,8 +29,9 @@ export const Page = () => (
         at solving. For the first time, formal verification for all code is within reach.
       </p>
       <p>
-        The benefits go beyond correctness, to performance and security. Security is asymmetric: an
-        attacker only has to succeed once, and a defender has to succeed every time. It&rsquo;s also{" "}
+        The benefits go beyond correctness, to performance and security. The fact is, security is
+        asymmetric: an attacker only has to succeed once, and a defender has to succeed every time.
+        It&rsquo;s also{" "}
         <Link href="https://www.tla-ts.com/blog/cyber">getting cheaper to attack</Link>.
         Formalization makes it less asymmetric, by making it cheaper to defend.
       </p>
