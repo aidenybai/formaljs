@@ -11,11 +11,11 @@ import {
   places,
   projectBugs,
 } from "./scene";
+import { BUGS_URL, createLogo } from "./bug-link";
+import { mountSearch } from "./search";
 
-const BUGS_URL = "https://www.tla-ts.com/bugs";
 const DRAG_PX = 4;
 const ZOOM_STEP = 1.25;
-const MAX_RESULTS = 4;
 const MAX_PIXEL_RATIO = 2;
 const FEATURED_SIZE = 2;
 const FOCUS_SIZE = 2.2;
@@ -46,18 +46,8 @@ const createLabel = (bug: Bug, isFeatured: boolean) => {
   body.className = NAME_CLASS_NAME;
   const name = document.createElement("span");
   name.className = "flex items-center justify-center gap-1.5 group-data-active:justify-start";
-  if (bug.logo) {
-    const logo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    logo.setAttribute("viewBox", bug.logo.viewBox);
-    logo.setAttribute(
-      "class",
-      "size-[14px] shrink-0 fill-current drop-shadow-[0_0_3px_var(--background)]",
-    );
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", bug.logo.path);
-    logo.append(path);
-    name.append(logo);
-  }
+  const logo = createLogo(bug);
+  if (logo) name.append(logo);
   const project = document.createElement("span");
   project.className = "truncate";
   project.textContent = bug.project;
@@ -71,33 +61,6 @@ const createLabel = (bug: Bug, isFeatured: boolean) => {
   return link;
 };
 
-const findBugs = (query: string) => {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = bugs.filter((bug) => {
-    const text = `${bug.project} ${bug.title}`.toLowerCase();
-    return terms.every((term) => text.includes(term));
-  });
-  const isNamed = (bug: Bug) => terms.some((term) => bug.project.toLowerCase().includes(term));
-  return matches.toSorted((first, second) => Number(isNamed(second)) - Number(isNamed(first)));
-};
-
-const createResult = (bug: Bug) => {
-  const item = document.createElement("li");
-  const link = document.createElement("a");
-  link.href = `${BUGS_URL}/${bug.slug}`;
-  link.className =
-    "block border-b px-4 py-2.5 outline-none hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-faint focus-visible:outline-solid";
-  const project = document.createElement("span");
-  project.className = "block truncate text-foreground";
-  project.textContent = bug.project;
-  const title = document.createElement("span");
-  title.className = "line-clamp-2 text-xs text-muted-foreground";
-  title.textContent = bug.title.replaceAll("`", "");
-  link.append(project, title);
-  item.append(link);
-  return { item, link };
-};
-
 export const mountBugMap = (figure: HTMLElement) => {
   const canvas = figure.querySelector("canvas");
   const layer = canvas?.parentElement;
@@ -105,13 +68,7 @@ export const mountBugMap = (figure: HTMLElement) => {
   const zoomIn = figure.querySelector<HTMLButtonElement>("[data-action=zoom-in]");
   const zoomOut = figure.querySelector<HTMLButtonElement>("[data-action=zoom-out]");
   const reset = figure.querySelector<HTMLButtonElement>("[data-action=reset]");
-  const search = figure.querySelector("search");
-  const input = figure.querySelector("input");
-  const results = figure.querySelector<HTMLElement>("[data-results]");
-  const list = results?.querySelector("ul");
-  const status = results?.querySelector("[role=status]");
   if (!canvas || !layer || !rotate || !zoomIn || !zoomOut || !reset) return;
-  if (!search || !input || !results || !list || !status) return;
 
   let plot = createBugScene(bugs);
   let featured = getFeaturedBugs(plot);
@@ -318,10 +275,8 @@ export const mountBugMap = (figure: HTMLElement) => {
     setZoom(1);
   };
 
-  const showMatches = () => {
-    const query = input.value.trim();
-    isSearching = query !== "";
-    const matches = findBugs(query);
+  const showMatches = (matches: Bug[], isFiltered: boolean) => {
+    isSearching = isFiltered;
     setHovered(undefined);
     for (const label of labels.values()) label.remove();
     labels.clear();
@@ -329,40 +284,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     featured = getFeaturedBugs(plot);
     for (const bug of featured) addLabel(bug);
     update();
-
-    results.hidden = query === "";
-    list.replaceChildren(
-      ...matches.slice(0, query ? MAX_RESULTS : 0).map((bug) => {
-        const { item, link } = createResult(bug);
-        link.addEventListener("pointerenter", (event) => {
-          if (event.pointerType === "mouse") setHovered(bug);
-        });
-        link.addEventListener("pointerleave", () => setHovered(undefined));
-        link.addEventListener("focus", () => setHovered(bug));
-        link.addEventListener("blur", () => setHovered(undefined));
-        return item;
-      }),
-    );
-    if (matches.length === 0) status.textContent = `No bugs match “${query}”.`;
-    else if (matches.length > MAX_RESULTS)
-      status.textContent = `${matches.length.toLocaleString("en-US")} bugs. Keep typing, or pick one on the map.`;
-    else status.textContent = matches.length === 1 ? "1 bug" : `${matches.length} bugs`;
   };
-
-  input.addEventListener("input", showMatches);
-  input.addEventListener("focus", () => {
-    results.hidden = input.value.trim() === "";
-  });
-  search.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    input.value = "";
-    showMatches();
-    input.focus();
-  });
-  // Closes the list but keeps the matches on the map.
-  document.addEventListener("pointerdown", (event) => {
-    if (event.target instanceof Node && !search.contains(event.target)) results.hidden = true;
-  });
 
   canvas.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -460,7 +382,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     { threshold: 0.25 },
   ).observe(canvas);
 
-  showMatches();
+  mountSearch({ figure, showMatches, spotlight: setHovered });
   new ResizeObserver(draw).observe(canvas);
   figure.dataset.state = "ready";
 };

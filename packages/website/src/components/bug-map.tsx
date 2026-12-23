@@ -1,4 +1,4 @@
-import { IconSearch } from "@pierre/icons";
+import { IconSearch, IconX } from "@pierre/icons";
 import type { ReactNode } from "react";
 import { Link } from "./link";
 
@@ -64,23 +64,55 @@ export const BugMap = () => (
         className="invisible pointer-events-auto relative z-40 flex min-w-0 items-center gap-0.5 rounded-full bg-popover p-1 text-muted-foreground shadow-md ring-1 ring-foreground/10 group-data-[state=ready]/map:visible"
       >
         <search className="min-w-0">
-          <label className="relative flex items-center">
+          <label className="group/field relative flex items-center">
             <IconSearch className="pointer-events-none absolute left-2.5 size-4" />
             <input
-              type="search"
+              type="text"
+              role="combobox"
               aria-label="Search bugs"
-              placeholder="Search"
+              aria-expanded={false}
+              aria-controls="bug-results"
+              aria-autocomplete="list"
+              placeholder="Search bugs"
               autoComplete="off"
-              className="h-8 w-44 max-w-full min-w-0 rounded-full bg-transparent pr-2 pl-8.5 text-sm text-foreground outline-none placeholder:text-muted-foreground hover:bg-muted focus:bg-muted pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:appearance-none"
+              autoCapitalize="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              className="h-8 w-52 max-w-full min-w-0 rounded-full bg-transparent pr-8 pl-8.5 text-sm text-foreground outline-none placeholder:text-muted-foreground hover:bg-muted focus:bg-muted pointer-coarse:h-11 pointer-coarse:text-base"
             />
+            <kbd
+              aria-hidden
+              className="pointer-events-none absolute right-2 hidden size-5 place-items-center rounded-sm border font-sans text-xs lg:grid lg:group-focus-within/field:hidden lg:group-has-[input:not(:placeholder-shown)]/field:hidden pointer-coarse:hidden!"
+            >
+              /
+            </kbd>
+            <button
+              type="button"
+              data-clear
+              hidden
+              aria-label="Clear search"
+              className="absolute right-1 grid size-6 cursor-pointer place-items-center rounded-full hover:text-foreground pointer-coarse:right-0 pointer-coarse:size-10"
+            >
+              <IconX aria-hidden className="size-3.5" />
+            </button>
           </label>
           <div
             data-results
             hidden
-            className="absolute inset-x-0 bottom-full mb-2 overflow-hidden rounded-[0.875rem] bg-popover shadow-md ring-1 ring-foreground/10"
+            className="absolute bottom-full left-1/2 mb-2 w-[min(100vw-1.5rem,26rem)] -translate-x-1/2 overflow-hidden rounded-[0.875rem] bg-popover shadow-lg ring-1 ring-foreground/10"
           >
-            <ul />
-            <p role="status" className="px-4 py-2.5 text-xs wrap-anywhere" />
+            <div
+              id="bug-results"
+              role="listbox"
+              aria-label="Bugs"
+              className="max-h-[min(11rem,40svh)] lg:max-h-[min(17rem,40svh)] overflow-y-auto overscroll-contain p-1 empty:hidden"
+            />
+            <div className="flex items-center justify-between gap-4 border-t px-4 py-2 text-xs">
+              <p role="status" className="min-w-0 truncate" />
+              <p aria-hidden className="shrink-0 pointer-coarse:hidden">
+                ↑↓ to browse, Enter to open
+              </p>
+            </div>
           </div>
         </search>
         <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-border" />
