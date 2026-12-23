@@ -7,21 +7,9 @@ import { ProjectLinks } from "./components/project-links";
 import { ScrollFade } from "./components/scroll-fade";
 
 const GOALS = [
-  {
-    name: "date-fns",
-    href: "https://www.tla-ts.com/bugs/date-fns-armenian-month-parse",
-    claim: "Every date it writes in long form reads back as the same date, in every language.",
-  },
-  {
-    name: "yaml",
-    href: "https://www.tla-ts.com/bugs/yaml",
-    claim: "Every string it writes reads back as the same string.",
-  },
-  {
-    name: "semver",
-    href: "https://www.tla-ts.com/bugs/semver-minimum",
-    claim: "It finds the lowest version that each range allows.",
-  },
+  "Formalize every popular npm package.",
+  "Patch the bugs we find, and send the fixes to each project.",
+  "Back every claim with a proof or model that anyone can check.",
 ];
 
 export const Page = () => (
@@ -63,18 +51,12 @@ export const Page = () => (
         basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </p>
       <div className="flex flex-col gap-3">
-        <p>
-          We have decades of software to go back and get right. The first goals are to prove these
-          claims, which the latest releases break today:
-        </p>
+        <p>We have decades of software to go back and get right. These are the goals:</p>
         <ul className="flex list-disc flex-col gap-1.5 pl-5 marker:text-muted-foreground">
           {GOALS.map((goal) => (
-            <li key={goal.name}>
-              <Link href={goal.href}>{goal.name}</Link>: {goal.claim}
-            </li>
+            <li key={goal}>{goal}</li>
           ))}
         </ul>
-        <p>A goal is done when its proof passes a checker that anyone can run.</p>
       </div>
       <p className="relative">
         To help, <CopyPrompt>copy the prompt above</CopyPrompt>, or{" "}

@@ -15,18 +15,6 @@ An open index of formally verified JavaScript. This repo collects models of npm 
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------- |
 | [semver](https://github.com/npm/node-semver) 7.8.6 | [`minVersion` returns the lowest version that the range allows](packages/formalized/semver/min-version.tla.ts) | TLA-ts       | [Yes](patches/semver@7.8.6.patch) |
 
-## Goals
-
-The latest release of each package breaks its claim today.
-
-| Package                                                | Claim                                                                          | Counterexample                                                                               |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [date-fns](https://github.com/date-fns/date-fns) 4.4.0 | `parse` returns the same date that `format` wrote with `PPP`, in every locale  | [Armenian June](https://www.tla-ts.com/bugs/date-fns-armenian-month-parse) and other locales |
-| [yaml](https://github.com/eemeli/yaml) 2.9.1           | `parse(stringify(text))` returns `text`, for every string                      | [A string that starts with U+FEFF](https://www.tla-ts.com/bugs/yaml)                         |
-| [semver](https://github.com/npm/node-semver) 7.8.6     | `minVersion` returns the lowest version that the range allows, for every range | [`>1.0.0 <1.0.1 \|\| 2.0.0`](https://www.tla-ts.com/bugs/semver-minimum)                     |
-
-A goal is done when a proof that covers every input passes `pnpm verify` in CI. A model that checks some of the inputs is progress, but it doesn't finish the goal.
-
 ## Contribute
 
 To do this with a coding agent, tell it: `Read https://formaljs.com/llms.txt and formalize a package with me.`
