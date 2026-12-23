@@ -160,7 +160,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     }
     let previous = performance.now();
     frame = requestAnimationFrame(function step(now) {
-      const seconds = Math.min(0.05, (now - previous) / 1000);
+      const seconds = Math.min(0.05, Math.max(0, now - previous) / 1000);
       previous = now;
       const isTurning = isRotating && isInView && !hovered && !isDimmed;
       const isIgniting = isInView && clock * IGNITION_SPEED < 2.4;
