@@ -16,37 +16,46 @@ export const Page = () => (
         </svg>
         Formal JavaScript
       </h1>
-      <p className="text-foreground">I believe all code should be formally verified.</p>
       <p>
-        Code should be more like math. Mathematicians prove things. We run some tests and call it
-        done.
+        I&rsquo;ve always been obsessed with the dream of formalizing all software. I mean&hellip;
+        who isn&rsquo;t?
       </p>
       <p>
-        Tests are a lossy proxy for the behavior of the code. You only test what you thought of, and
-        the worst bugs are the ones nobody thought of. I don&rsquo;t think that&rsquo;s good enough
-        anymore, especially now that agents write more code than anyone can read.
+        Currently code has tests (a lossy proxy for the behavior of the code). You can&rsquo;t test
+        every single possible state of a program, you can only verify a few, and even that
+        isn&rsquo;t always possible (tests can be flaky, underspecified, not thorough enough, or
+        just wrong). And agents can now write code faster than anyone can check it.
       </p>
       <p>
-        JavaScript should go first. I&rsquo;m a JavaScript nerd at heart, and it has always been
-        unreliable. It also runs basically the entire web.
+        In reality, code should be more like math. In order for code to flourish, we need ways to
+        formally verify any program.
       </p>
       <p>
-        <Link href="https://www.tla-ts.com">TLA-ts</Link> has already found{" "}
-        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>, including Zod,
-        Lodash, and date-fns. You probably shipped one of them.
+        I&rsquo;m a JavaScript nerd at heart, and JavaScript has honestly always been unreliable to
+        write (for a <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>).
+        TypeScript solved some of those problems, but what if you took it to the max?
+      </p>
+      <p>
+        I tried <Link href="https://www.tla-ts.com">TLA-ts</Link> to find bugs in popular JavaScript
+        packages. It&rsquo;s at{" "}
+        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>. Most of these
+        are edge cases that nobody thought to write a test for, like a tab being counted as one
+        column or a multiplier overflowing.
       </p>
       <BugMap />
       <p>
-        Every package on npm should say what must always be true, and a machine should check it on
-        every change. I want that to be as normal as having types.
+        Formalizing software could do for code what formalization did for math. JavaScript runs
+        everywhere (servers, mobile devices, desktop apps, basically the entire web), so we should
+        probably make more of it correct.
       </p>
       <p>
-        We get there one package at a time. Pick one, write down what must always be true, and fix
-        what breaks. <Link href="https://github.com/aidenybai/formaljs#contribute">Send a PR</Link>,
-        or <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
-        for a package you want formalized.
+        If you want to help,{" "}
+        <Link href="https://github.com/aidenybai/formaljs#contribute">send a PR</Link> that
+        formalizes a package, or{" "}
+        <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
+        for one you want formalized.
       </p>
-      <p className="text-foreground">It&rsquo;s time to formalize all JavaScript.</p>
+      <p className="text-foreground">It&rsquo;s time to formalize all JavaScript!!</p>
       <div className="mt-4 flex flex-col gap-2">
         <p className="font-hand text-[2.75rem]/[1.3] text-foreground">Aiden Bai</p>
         <p className="text-sm text-muted-foreground">December 22, 2026</p>
