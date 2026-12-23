@@ -29,10 +29,12 @@ export const Page = () => (
         at solving. For the first time, formal verification for all code is within reach.
       </Paragraph>
       <Paragraph>
-        The benefits go beyond correctness, to performance and security. Today a defender has to
-        find and fix every single vulnerability, and an attacker only needs to find one.{" "}
-        <Link href="https://www.tla-ts.com/blog/cyber">Models are making attacks cheaper</Link>.
-        Formalization makes it cheaper to defend.
+        The benefits go beyond correctness, to performance and security. Security is asymmetric: an
+        attacker only has to succeed once, and a defender has to succeed every time. It&rsquo;s also
+        getting cheaper to attack. In{" "}
+        <Link href="https://www.cyberwarbench.com">CyberWarBench</Link>, an agent broke into several
+        servers on a simulated company network for $0.23. Formalization makes it less asymmetric, by
+        making it cheaper to defend.
       </Paragraph>
       <Paragraph>
         JavaScript should go first. It has honestly always been unreliable to write (for a{" "}
@@ -40,12 +42,11 @@ export const Page = () => (
         basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </Paragraph>
       <Paragraph>
-        We have decades of software to go back and get right. Nobody can do that alone, but anyone
-        can start with one package.{" "}
-        <Link href="https://github.com/aidenybai/formaljs#contribute">Send a PR</Link> that
-        formalizes it, or{" "}
-        <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link> to
-        put it on the list.
+        We have decades of software to go back and get right. To help,{" "}
+        <Link href="https://github.com/aidenybai/formaljs#contribute">send a PR</Link> that
+        formalizes a package, or{" "}
+        <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
+        for one you want formalized.
       </Paragraph>
       <Paragraph className="text-foreground">
         It&rsquo;s time to formalize all JavaScript!!
