@@ -1,10 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import subsetFont from "subset-font";
-import { FONT_TEXT } from "../src/lib/font-text.ts";
 
 const PACKAGE_DIRECTORY = join(import.meta.dirname, "..");
 const GENERATED_DIRECTORY = join(PACKAGE_DIRECTORY, "src/generated");
+
+const FONT_TEXT = `${Array.from({ length: 95 }, (_code, index) => String.fromCodePoint(0x20 + index)).join("")}\u00a0\u2018\u2019\u201c\u201d\u2026\u2200`;
 
 const FONTS = [
   {

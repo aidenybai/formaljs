@@ -1,8 +1,16 @@
-import { type Bug, type BugMarker, createBugScene, drawBugMap, getFeaturedBugs } from "./scene";
+import {
+  type Bug,
+  type BugMarker,
+  bugs,
+  createBugScene,
+  drawBugMap,
+  getFeaturedBugs,
+} from "./scene";
 
 const BUGS_URL = "https://www.tla-ts.com/bugs";
 const DRAG_PX = 4;
 const ZOOM_STEP = 1.25;
+const MAX_RESULTS = 6;
 const LABEL_CLASS_NAME =
   "group absolute top-0 left-0 flex min-h-[44px] min-w-[44px] cursor-pointer justify-center transition-opacity duration-300 ease-out select-none data-active:z-10";
 const NAME_CLASS_NAME =
@@ -41,6 +49,31 @@ const createLabel = (bug: Bug, isFeatured: boolean) => {
   return link;
 };
 
+const findBugs = (query: string) => {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return bugs.filter((bug) => {
+    const text = `${bug.project} ${bug.title}`.toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+};
+
+const createResult = (bug: Bug) => {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = `${BUGS_URL}/${bug.slug}`;
+  link.className =
+    "block border-b px-4 py-2.5 outline-none hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-faint focus-visible:outline-solid";
+  const project = document.createElement("span");
+  project.className = "block truncate text-foreground";
+  project.textContent = bug.project;
+  const title = document.createElement("span");
+  title.className = "line-clamp-2 text-xs text-muted-foreground";
+  title.textContent = bug.title.replaceAll("`", "");
+  link.append(project, title);
+  item.append(link);
+  return { item, link };
+};
+
 export const mountBugMap = (figure: HTMLElement) => {
   const canvas = figure.querySelector("canvas");
   const layer = canvas?.parentElement;
@@ -48,10 +81,16 @@ export const mountBugMap = (figure: HTMLElement) => {
   const zoomIn = figure.querySelector<HTMLButtonElement>("[data-action=zoom-in]");
   const zoomOut = figure.querySelector<HTMLButtonElement>("[data-action=zoom-out]");
   const reset = figure.querySelector<HTMLButtonElement>("[data-action=reset]");
+  const search = figure.querySelector("search");
+  const input = figure.querySelector("input");
+  const results = figure.querySelector<HTMLElement>("[data-results]");
+  const list = results?.querySelector("ul");
+  const status = results?.querySelector("[role=status]");
   if (!canvas || !layer || !rotate || !zoomIn || !zoomOut || !reset) return;
+  if (!search || !input || !results || !list || !status) return;
 
-  const plot = createBugScene();
-  const featured = getFeaturedBugs();
+  let plot = createBugScene(bugs);
+  let featured = getFeaturedBugs(plot);
   const labels = new Map<Bug, HTMLAnchorElement>();
   const rotation = { yaw: 0, pitch: 0 };
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -160,6 +199,51 @@ export const mountBugMap = (figure: HTMLElement) => {
     setZoom(1);
   };
 
+  const showMatches = () => {
+    const query = input.value.trim();
+    const matches = findBugs(query);
+    setHovered(undefined);
+    for (const label of labels.values()) label.remove();
+    labels.clear();
+    plot = createBugScene(matches);
+    featured = getFeaturedBugs(plot);
+    for (const bug of featured) addLabel(bug);
+    draw();
+
+    results.hidden = query === "";
+    list.replaceChildren(
+      ...matches.slice(0, query ? MAX_RESULTS : 0).map((bug) => {
+        const { item, link } = createResult(bug);
+        link.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "mouse") setHovered(bug);
+        });
+        link.addEventListener("pointerleave", () => setHovered(undefined));
+        link.addEventListener("focus", () => setHovered(bug));
+        link.addEventListener("blur", () => setHovered(undefined));
+        return item;
+      }),
+    );
+    if (matches.length === 0) status.textContent = `No bugs match “${query}”.`;
+    else if (matches.length > MAX_RESULTS)
+      status.textContent = `${matches.length.toLocaleString("en-US")} bugs. Keep typing, or pick one on the map.`;
+    else status.textContent = matches.length === 1 ? "1 bug" : `${matches.length} bugs`;
+  };
+
+  input.addEventListener("input", showMatches);
+  input.addEventListener("focus", () => {
+    results.hidden = input.value.trim() === "";
+  });
+  search.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    input.value = "";
+    showMatches();
+    input.focus();
+  });
+  // Closes the list but keeps the matches on the map.
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target instanceof Node && !search.contains(event.target)) results.hidden = true;
+  });
+
   canvas.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     setRotating(false);
@@ -225,7 +309,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     { threshold: 0.25 },
   ).observe(canvas);
 
-  for (const bug of featured) addLabel(bug);
+  showMatches();
   new ResizeObserver(draw).observe(canvas);
   figure.dataset.state = "ready";
 };

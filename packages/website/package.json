@@ -13,8 +13,6 @@
   "dependencies": {
     "@pierre/icons": "^0.9.0",
     "cn": "^0.5.2",
-    "fast-justify": "0.0.7",
-    "harfbuzzjs": "1.6.4",
     "inter-ui": "^4.1.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

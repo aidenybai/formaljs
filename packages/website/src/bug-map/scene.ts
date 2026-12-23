@@ -20,13 +20,14 @@ export interface Rotation {
 
 export interface BugMarker {
   bug: Bug;
+  index: number;
   left: number;
   top: number;
   depth: number;
 }
 
 const logos = new Map<string, Logo>(Object.entries(data.logos));
-const bugs: Bug[] = data.bugs.map((bug) => ({ ...bug, logo: logos.get(bug.project) }));
+export const bugs: Bug[] = data.bugs.map((bug) => ({ ...bug, logo: logos.get(bug.project) }));
 const bugPoints = data.bugs.map((bug) => bug.point);
 
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
@@ -58,35 +59,39 @@ const getDistance = (first: number, second: number) =>
     positions[first].depth - positions[second].depth,
   );
 
-export const createBugScene = () => {
-  const points: BugMarker[] = bugs.map((bug) => ({ bug, left: 0, top: 0, depth: 0 }));
-  const markers = new Map(points.map((point) => [point.bug, point]));
+export const createBugScene = (matches: Bug[]) => {
+  const matching = new Set(matches);
+  const points: BugMarker[] = bugs.map((bug, index) => ({ bug, index, left: 0, top: 0, depth: 0 }));
+  const shown = points.filter((point) => matching.has(point.bug));
+  const markers = new Map(shown.map((point) => [point.bug, point]));
   const edges: [BugMarker, BugMarker][] = [];
   for (let index = 0; index < bugPoints.length; index++) {
     const nearest = bugPoints[index][3];
     if (nearest < index && bugPoints[nearest][3] === index) continue;
     if (getDistance(index, nearest) > MAX_LINK) continue;
-    edges.push([points[index], points[nearest]]);
+    if (markers.has(bugs[index]) && markers.has(bugs[nearest]))
+      edges.push([points[index], points[nearest]]);
   }
-  return { points, markers, edges };
+  return { points, shown, markers, edges };
 };
 
-type BugScene = ReturnType<typeof createBugScene>;
+export type BugScene = ReturnType<typeof createBugScene>;
 
-export const getFeaturedBugs = () => {
-  const featured: number[] = [];
-  const candidates = [...bugs.keys()]
-    .filter((index) => bugs[index].logo)
-    .sort((first, second) => bugs[second].stars - bugs[first].stars);
-  for (const index of candidates) {
+export const getFeaturedBugs = (plot: BugScene) => {
+  const featured: BugMarker[] = [];
+  const candidates = plot.shown
+    .filter((point) => point.bug.logo)
+    .sort((first, second) => second.bug.stars - first.bug.stars);
+  for (const point of candidates) {
     if (featured.length === MAX_FEATURED) break;
     const isCrowded = featured.some(
       (other) =>
-        bugs[other].project === bugs[index].project || getDistance(other, index) < MIN_SPACING,
+        other.bug.project === point.bug.project ||
+        getDistance(other.index, point.index) < MIN_SPACING,
     );
-    if (!isCrowded) featured.push(index);
+    if (!isCrowded) featured.push(point);
   }
-  return featured.map((index) => bugs[index]);
+  return featured.map((point) => point.bug);
 };
 
 const projectBugs = (scene: Scene, width: number, height: number) => {
@@ -198,7 +203,7 @@ export const drawBugMap = (scene: Scene): BugMarker[] => {
   const accent = style.getPropertyValue("--destructive");
   const paper = style.getPropertyValue("--background");
   projectBugs(scene, width, height);
-  const shown = scene.plot.points;
+  const shown = scene.plot.shown;
   const active = scene.hovered;
   const focus = active && scene.plot.markers.get(active);
   context.lineWidth = 1;

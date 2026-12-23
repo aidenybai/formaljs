@@ -23,6 +23,9 @@ importers:
         specifier: 7.8.6
         version: 7.8.6(patch_hash=6ea3b7cf8bcfc98dd9e733809fc6f9423eb9076ecee592e4caa3886032d22b6e)
     devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
       '@types/semver':
         specifier: ^7
         version: 7.8.0
@@ -41,12 +44,6 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
-      fast-justify:
-        specifier: 0.0.7
-        version: 0.0.7
-      harfbuzzjs:
-        specifier: 1.6.4
-        version: 1.6.4
       inter-ui:
         specifier: ^4.1.1
         version: 4.1.1
@@ -1036,9 +1033,6 @@ packages:
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
-
-  fast-justify@0.0.7:
-    resolution: {integrity: sha512-n7EhqWLWCRvIvqU+4Xe8c0j59rrzJtYsznyI+hDtfgS4aW1bVSt6LRayn6AIcVReLdgT1bqs37ILb7Pn946AQw==}
 
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
@@ -2218,8 +2212,6 @@ snapshots:
       '@types/estree': 1.0.11
 
   expect-type@1.4.0: {}
-
-  fast-justify@0.0.7: {}
 
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:

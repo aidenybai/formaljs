@@ -1,3 +1,4 @@
+import { IconSearch } from "@pierre/icons";
 import type { ReactNode } from "react";
 import { Link } from "./link";
 
@@ -40,8 +41,28 @@ export const BugMap = () => (
   <figure
     id="bug-map"
     aria-label="Map of the bugs TLA-ts found"
-    className="group/map relative ml-[calc(50%-min(50vw,430px))] flex h-[min(100vw+7rem,clamp(28rem,68svh,42rem))] w-[min(100vw,860px)] flex-col text-sm"
+    className="group/map relative mt-16 mb-10 flex h-[min(100vw+10rem,44rem)] w-full flex-col text-sm lg:sticky lg:top-0 lg:my-0 lg:h-svh"
   >
+    <search className="invisible relative z-20 mx-auto w-full max-w-[644px] px-6 group-data-[state=ready]/map:visible lg:max-w-[31rem] lg:pt-20">
+      <label className="relative flex items-center">
+        <IconSearch className="pointer-events-none absolute left-3 size-4 text-faint" />
+        <input
+          type="search"
+          aria-label="Search bugs"
+          placeholder="Search bugs"
+          autoComplete="off"
+          className="h-9 w-full min-w-0 rounded-lg border bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faint focus-visible:outline-solid pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:appearance-none"
+        />
+      </label>
+      <div
+        data-results
+        hidden
+        className="absolute inset-x-6 top-full mt-2 overflow-hidden rounded-[0.875rem] border bg-popover shadow-md"
+      >
+        <ul />
+        <p role="status" className="px-4 py-2.5 text-xs wrap-anywhere text-muted-foreground" />
+      </div>
+    </search>
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
       <p className="absolute inset-0 hidden place-items-center text-muted-foreground group-data-[state=failed]/map:grid">
         <span>
@@ -56,7 +77,7 @@ export const BugMap = () => (
         className="relative block size-full cursor-grab touch-pan-y focus:touch-none focus-visible:-outline-offset-2 active:cursor-grabbing group-data-[state=failed]/map:hidden"
       />
     </div>
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[644px] justify-end px-6 max-sm:justify-center">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-6 lg:pb-8">
       <div
         role="group"
         aria-label="Map controls"

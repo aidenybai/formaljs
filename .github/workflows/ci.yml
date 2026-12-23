@@ -30,7 +30,7 @@ jobs:
       - run: pnpm build
 
   verify:
-    name: verify formal patches
+    name: verify models
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,4 +41,12 @@ jobs:
           node-version-file: .node-version
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
+      - name: Install Lean
+        if: hashFiles('packages/formalized/**/*.lean') != ''
+        working-directory: packages/formalized
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
       - run: pnpm verify
