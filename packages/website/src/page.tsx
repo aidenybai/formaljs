@@ -14,27 +14,23 @@ export const Page = () => (
         We&rsquo;ve gotten away with writing sloppy software for a very long time.
       </Paragraph>
       <Paragraph>
-        Today we check code with tests, a lossy proxy for its behavior. You can&rsquo;t test every
-        single possible state of a program, you can only verify a few. And agents can now write code
-        faster than anyone can check it.
+        Tests only check the cases someone thought of, and agents now write code faster than anyone
+        can review it.
       </Paragraph>
       <Paragraph>
-        Formal verification checks every state. You write down what must always be true about a
-        program, and a computer either confirms it holds in all of them or gives you the exact steps
-        that break it.
+        Formal verification proves that code does what it&rsquo;s supposed to in every possible
+        case, like proving a theorem in math.
       </Paragraph>
       <Paragraph>
-        Math is already experiencing a renaissance because of it. For code, it always took too much
+        Math itself is experiencing a renaissance because of it. For code, it always took too much
         specialized human labor, which is exactly the kind of problem agents are getting really good
         at solving. For the first time, formal verification for all code is within reach.
       </Paragraph>
       <Paragraph>
         The benefits go beyond correctness, to performance and security. Security is asymmetric: an
-        attacker only has to succeed once, and a defender has to succeed every time. It&rsquo;s also
-        getting cheaper to attack. In{" "}
-        <Link href="https://www.cyberwarbench.com">CyberWarBench</Link>, an agent broke into several
-        servers on a simulated company network for $0.23. Formalization makes it less asymmetric, by
-        making it cheaper to defend.
+        attacker only has to succeed once, and a defender has to succeed every time. It&rsquo;s also{" "}
+        <Link href="https://www.tla-ts.com/blog/cyber">getting cheaper to attack</Link>.
+        Formalization makes it less asymmetric, by making it cheaper to defend.
       </Paragraph>
       <Paragraph>
         JavaScript should go first. It has honestly always been unreliable to write (for a{" "}
