@@ -52,6 +52,7 @@
   --ring: #6b6b6b;
   --prose: #383838;
   --faint: #6b6b6b;
+  --scrollbar: rgb(0 0 0 / 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -70,6 +71,7 @@
     --ring: #8a8a8a;
     --prose: #c2c2c2;
     --faint: #8a8a8a;
+    --scrollbar: rgb(255 255 255 / 0.2);
   }
 }
 
@@ -95,6 +97,8 @@
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -103,6 +107,7 @@
   html {
     @apply bg-background font-sans text-[16px]/[1.6] text-foreground antialiased;
     color-scheme: light dark;
+    scroll-padding-block: 4rem;
     overflow-x: clip;
     overscroll-behavior-x: none;
     -webkit-tap-highlight-color: transparent;

@@ -45,7 +45,7 @@ if (root && text && status) {
     });
   }
 
-  root.querySelector("[data-copy]")?.addEventListener("click", async () => {
+  const copyPrompt = async () => {
     const result = await navigator.clipboard.writeText(text.textContent).then(
       () => "copied" as const,
       () => "failed" as const,
@@ -56,6 +56,21 @@ if (root && text && status) {
     root.dataset.copy = result;
     status.textContent = STATUS_TEXT[result];
     resetTimer = window.setTimeout(reset, RESET_DELAY_MS);
+    return result;
+  };
+  root.querySelector("[data-copy]")?.addEventListener("click", copyPrompt);
+
+  const link = document.querySelector<HTMLElement>("[data-copy-prompt]");
+  const note = link?.querySelector("[data-note]");
+  let noteTimer = 0;
+  link?.addEventListener("click", async (event) => {
+    event.preventDefault();
+    const result = await copyPrompt();
+    if (result === "failed") root.scrollIntoView({ block: "center" });
+    if (note) note.textContent = result === "copied" ? "Copied" : "Couldn’t copy";
+    link.dataset.result = result;
+    clearTimeout(noteTimer);
+    noteTimer = window.setTimeout(() => delete link.dataset.result, RESET_DELAY_MS);
   });
 }
 

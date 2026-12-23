@@ -2,9 +2,12 @@ import { AgentPrompt } from "./components/agent-prompt";
 import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
 import { Logo } from "./components/logo";
+import { CopyPrompt } from "./components/copy-prompt";
+import { ScrollFade } from "./components/scroll-fade";
 
 export const Page = () => (
   <main className="text-prose lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-10 lg:pl-10 xl:pl-16">
+    <ScrollFade />
     <article className="mx-auto flex w-full max-w-[644px] flex-col gap-6 px-6 pt-16 text-pretty sm:pt-28 lg:mx-0 lg:px-0 lg:py-20">
       <header className="flex flex-col gap-3">
         <div className="flex items-center gap-2.5">
@@ -41,7 +44,8 @@ export const Page = () => (
         basically the entire web. If we can formalize JavaScript, we can formalize anything.
       </p>
       <p>
-        We have decades of software to go back and get right. To help, copy the prompt above, or{" "}
+        We have decades of software to go back and get right. To help,{" "}
+        <CopyPrompt>copy the prompt above</CopyPrompt>, or{" "}
         <Link href="https://github.com/aidenybai/formaljs/issues/new/choose">open an issue</Link>{" "}
         for a package you want formalized. Models can use TLA-ts, TLA+ or Lean.
       </p>

@@ -19,7 +19,7 @@ const Control = (props: ControlProps) => (
     type="button"
     data-action={props.action}
     aria-label={props.label}
-    className={`inline-flex size-8 cursor-pointer items-center justify-center rounded-full not-disabled:hover:bg-muted not-disabled:hover:text-foreground disabled:cursor-default disabled:opacity-50 pointer-coarse:size-11 ${props.className ?? ""}`}
+    className={`inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full not-disabled:hover:bg-muted not-disabled:hover:text-foreground disabled:cursor-default disabled:opacity-50 pointer-coarse:size-11 ${props.className ?? ""}`}
   >
     {props.children}
   </button>
@@ -41,28 +41,8 @@ export const BugMap = () => (
   <figure
     id="bug-map"
     aria-label="Map of the bugs TLA-ts found"
-    className="group/map relative mt-16 mb-10 flex h-[min(100vw+10rem,44rem)] w-full flex-col text-sm lg:sticky lg:top-0 lg:my-0 lg:h-svh"
+    className="group/map relative mt-16 mb-10 flex h-[min(100vw+10rem,44rem)] w-full flex-col text-sm lg:sticky lg:top-0 lg:z-40 lg:my-0 lg:h-svh"
   >
-    <search className="invisible relative z-20 mx-auto w-full max-w-[644px] px-6 group-data-[state=ready]/map:visible lg:max-w-[31rem] lg:pt-20">
-      <label className="relative flex items-center">
-        <IconSearch className="pointer-events-none absolute left-3 size-4 text-faint" />
-        <input
-          type="search"
-          aria-label="Search bugs"
-          placeholder="Search bugs"
-          autoComplete="off"
-          className="h-9 w-full min-w-0 rounded-lg border bg-card pr-3 pl-9 text-sm text-foreground outline-none placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-faint focus-visible:outline-solid pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:appearance-none"
-        />
-      </label>
-      <div
-        data-results
-        hidden
-        className="absolute inset-x-6 top-full mt-2 overflow-hidden rounded-[0.875rem] border bg-popover shadow-md"
-      >
-        <ul />
-        <p role="status" className="px-4 py-2.5 text-xs wrap-anywhere text-muted-foreground" />
-      </div>
-    </search>
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
       <p className="absolute inset-0 hidden place-items-center text-muted-foreground group-data-[state=failed]/map:grid">
         <span>
@@ -74,15 +54,36 @@ export const BugMap = () => (
         role="img"
         aria-label="3D map of bugs. Use the arrow keys to rotate."
         tabIndex={0}
-        className="relative block size-full cursor-grab touch-pan-y focus:touch-none focus-visible:-outline-offset-2 active:cursor-grabbing group-data-[state=failed]/map:hidden"
+        className="relative block size-full cursor-grab touch-pan-y focus:touch-none focus-visible:-outline-offset-2 active:cursor-grabbing group-data-zoomed/map:mask-intersect group-data-zoomed/map:mask-[linear-gradient(transparent,black_10%_82%,transparent_96%),linear-gradient(to_right,transparent,black_8%_92%,transparent)] group-data-[state=failed]/map:hidden"
       />
     </div>
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-6 lg:pb-8">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-3 lg:pb-8">
       <div
         role="group"
         aria-label="Map controls"
-        className="invisible pointer-events-auto flex items-center gap-0.5 rounded-full bg-popover p-1 text-muted-foreground shadow-md ring-1 ring-foreground/10 group-data-[state=ready]/map:visible"
+        className="invisible pointer-events-auto relative z-40 flex min-w-0 items-center gap-0.5 rounded-full bg-popover p-1 text-muted-foreground shadow-md ring-1 ring-foreground/10 group-data-[state=ready]/map:visible"
       >
+        <search className="min-w-0">
+          <label className="relative flex items-center">
+            <IconSearch className="pointer-events-none absolute left-2.5 size-4" />
+            <input
+              type="search"
+              aria-label="Search bugs"
+              placeholder="Search"
+              autoComplete="off"
+              className="h-8 w-44 max-w-full min-w-0 rounded-full bg-transparent pr-2 pl-8.5 text-sm text-foreground outline-none placeholder:text-muted-foreground hover:bg-muted focus:bg-muted pointer-coarse:h-11 pointer-coarse:text-base [&::-webkit-search-cancel-button]:appearance-none"
+            />
+          </label>
+          <div
+            data-results
+            hidden
+            className="absolute inset-x-0 bottom-full mb-2 overflow-hidden rounded-[0.875rem] bg-popover shadow-md ring-1 ring-foreground/10"
+          >
+            <ul />
+            <p role="status" className="px-4 py-2.5 text-xs wrap-anywhere" />
+          </div>
+        </search>
+        <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-border" />
         <Control action="rotate" label="Pause rotation" className="motion-reduce:hidden">
           <span aria-hidden className="relative size-4">
             {PAUSE_BARS.map((shape) => (

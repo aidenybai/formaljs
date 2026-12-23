@@ -1,20 +1,33 @@
+import { createLight } from "./light";
+import { createRenderer } from "./renderer";
 import {
   type Bug,
-  type BugMarker,
   bugs,
   createBugScene,
-  drawBugMap,
+  edges,
   getFeaturedBugs,
+  placeLabels,
+  type Place,
+  places,
+  projectBugs,
 } from "./scene";
 
 const BUGS_URL = "https://www.tla-ts.com/bugs";
 const DRAG_PX = 4;
 const ZOOM_STEP = 1.25;
-const MAX_RESULTS = 6;
+const MAX_RESULTS = 4;
+const MAX_PIXEL_RATIO = 2;
+const FEATURED_SIZE = 2;
+const FOCUS_SIZE = 2.2;
+const IGNITION_SPEED = 1.3;
+const IGNITED = 4;
+// --background in globals.css.
+const DARK_PAPER: Place = [0.039, 0.039, 0.039];
+const LIGHT_PAPER: Place = [1, 1, 1];
 const LABEL_CLASS_NAME =
   "group absolute top-0 left-0 flex min-h-[44px] min-w-[44px] cursor-pointer justify-center transition-opacity duration-300 ease-out select-none data-active:z-10";
 const NAME_CLASS_NAME =
-  "flex max-w-[260px] flex-col gap-0.5 rounded-md border border-transparent px-[8px] py-[4px] font-serif text-sm whitespace-nowrap text-foreground italic [text-shadow:0_0_4px_var(--background),0_0_8px_var(--background)] group-data-active:w-max group-data-active:border-faint group-data-active:bg-popover group-data-active:[text-shadow:none]";
+  "flex max-w-[260px] flex-col gap-0.5 rounded-md border border-transparent px-[8px] py-[4px] font-serif text-sm whitespace-nowrap text-foreground italic [text-shadow:0_0_2px_var(--background),0_0_4px_var(--background),0_0_6px_var(--background),0_0_10px_var(--background),0_0_14px_var(--background)] group-data-active:w-max group-data-active:border-faint group-data-active:bg-popover group-data-active:[text-shadow:none]";
 
 const createLabel = (bug: Bug, isFeatured: boolean) => {
   const link = document.createElement("a");
@@ -30,7 +43,10 @@ const createLabel = (bug: Bug, isFeatured: boolean) => {
   if (bug.logo) {
     const logo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     logo.setAttribute("viewBox", bug.logo.viewBox);
-    logo.setAttribute("class", "size-[14px] shrink-0 fill-current text-muted-foreground");
+    logo.setAttribute(
+      "class",
+      "size-[14px] shrink-0 fill-current drop-shadow-[0_0_3px_var(--background)]",
+    );
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", bug.logo.path);
     logo.append(path);
@@ -51,10 +67,12 @@ const createLabel = (bug: Bug, isFeatured: boolean) => {
 
 const findBugs = (query: string) => {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return bugs.filter((bug) => {
+  const matches = bugs.filter((bug) => {
     const text = `${bug.project} ${bug.title}`.toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+  const isNamed = (bug: Bug) => terms.some((term) => bug.project.toLowerCase().includes(term));
+  return matches.toSorted((first, second) => Number(isNamed(second)) - Number(isNamed(first)));
 };
 
 const createResult = (bug: Bug) => {
@@ -91,10 +109,17 @@ export const mountBugMap = (figure: HTMLElement) => {
 
   let plot = createBugScene(bugs);
   let featured = getFeaturedBugs(plot);
+  const light = createLight(featured.map((bug) => places[bugs.indexOf(bug)]));
+  let render = createRenderer(canvas, places, edges, light.route);
+  // For each bug, how lit it is and how much larger than normal.
+  const states = Float32Array.from({ length: bugs.length * 2 }, () => 1);
+  let clock = 0;
+  let dim = 1;
+  let isSearching = false;
   const labels = new Map<Bug, HTMLAnchorElement>();
   const rotation = { yaw: 0, pitch: 0 };
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  let markers: BugMarker[] = [];
+  const darkTheme = matchMedia("(prefers-color-scheme: dark)");
   let hovered: Bug | undefined;
   let zoom = 1;
   let isRotating = true;
@@ -102,19 +127,78 @@ export const mountBugMap = (figure: HTMLElement) => {
   let frame = 0;
   let drag: { left: number; top: number; yaw: number; pitch: number; didMove: boolean } | undefined;
 
-  const draw = () => {
-    markers = drawBugMap({ canvas, rotation, zoom, plot, featured, hovered, labels });
+  const getTarget = (index: number) => {
+    const bug = bugs[index];
+    const isLit = plot.markers.has(bug);
+    if (bug === hovered) return { lit: 1.6, size: FOCUS_SIZE };
+    return {
+      lit: Number(isLit),
+      size: isLit && featured.includes(bug) ? FEATURED_SIZE : isLit && isSearching ? 1.35 : 1,
+    };
   };
 
-  const updateRotation = () => {
+  // Moves each bug towards how it should look, and returns whether they're all there.
+  const settle = (share: number) => {
+    let gap = 0;
+    for (let index = 0; index < bugs.length; index++) {
+      const target = getTarget(index);
+      for (const [offset, value] of [target.lit, target.size].entries()) {
+        const slot = index * 2 + offset;
+        const change = value - states[slot];
+        states[slot] += change * share;
+        gap = Math.max(gap, Math.abs(change));
+      }
+    }
+    const change = (hovered ? 0.55 : 1) - dim;
+    dim += change * share;
+    return Math.max(gap, Math.abs(change)) < 0.01;
+  };
+
+  const draw = () => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+    const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
+    if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
+    if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
+    const isStill = reducedMotion.matches;
+    const projection = projectBugs(plot.points, { width, height, rotation, zoom });
+    const { head, ripple } = light.getLight(clock);
+    render({
+      ...projection,
+      ...rotation,
+      width,
+      height,
+      ignition: isStill ? IGNITED : clock * IGNITION_SPEED,
+      ripple,
+      head: { ...head, power: isStill || isSearching ? 0 : head.power },
+      isDark: darkTheme.matches,
+      paper: darkTheme.matches ? DARK_PAPER : LIGHT_PAPER,
+      dim,
+      states,
+      focus: hovered ? bugs.indexOf(hovered) : -1,
+    });
+    placeLabels({ plot, featured, hovered, labels, width, height });
+  };
+
+  const update = () => {
     cancelAnimationFrame(frame);
-    if (!isRotating || !isInView || reducedMotion.matches || hovered) return;
-    let previous = performance.now();
-    frame = requestAnimationFrame(function turn(now) {
-      rotation.yaw += (now - previous) * 0.00022;
-      previous = now;
+    if (reducedMotion.matches) {
+      settle(1);
       draw();
-      frame = requestAnimationFrame(turn);
+      return;
+    }
+    let previous = performance.now();
+    frame = requestAnimationFrame(function step(now) {
+      const seconds = Math.min(0.05, (now - previous) / 1000);
+      previous = now;
+      const isTurning = isRotating && isInView && !hovered;
+      const isIgniting = isInView && clock * IGNITION_SPEED < 2.4;
+      if (isTurning) rotation.yaw += seconds * 0.22;
+      if (isTurning || isIgniting) clock += seconds;
+      const isSettled = settle(1 - Math.exp(-seconds * 12));
+      draw();
+      if (isTurning || isIgniting || !isSettled) frame = requestAnimationFrame(step);
     });
   };
 
@@ -122,13 +206,14 @@ export const mountBugMap = (figure: HTMLElement) => {
     isRotating = next;
     figure.toggleAttribute("data-paused", !next);
     rotate.setAttribute("aria-label", next ? "Pause rotation" : "Start rotation");
-    updateRotation();
+    update();
   };
 
   const setZoom = (next: number) => {
     zoom = next;
     zoomIn.disabled = zoom >= 4;
     zoomOut.disabled = zoom <= 0.5;
+    figure.toggleAttribute("data-zoomed", zoom > 1);
     draw();
   };
 
@@ -147,8 +232,7 @@ export const mountBugMap = (figure: HTMLElement) => {
       labels.get(next)?.setAttribute("data-active", "");
     }
     canvas.style.cursor = next ? "pointer" : "";
-    draw();
-    updateRotation();
+    update();
   };
 
   const addLabel = (bug: Bug) => {
@@ -179,7 +263,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     const bounds = canvas.getBoundingClientRect();
     let distance = event.pointerType === "touch" ? 20 : 9;
     let closest: Bug | undefined;
-    for (const point of markers) {
+    for (const point of plot.shown) {
       const gap = Math.hypot(
         event.clientX - bounds.left - point.left,
         event.clientY - bounds.top - point.top,
@@ -201,6 +285,7 @@ export const mountBugMap = (figure: HTMLElement) => {
 
   const showMatches = () => {
     const query = input.value.trim();
+    isSearching = query !== "";
     const matches = findBugs(query);
     setHovered(undefined);
     for (const label of labels.values()) label.remove();
@@ -208,7 +293,7 @@ export const mountBugMap = (figure: HTMLElement) => {
     plot = createBugScene(matches);
     featured = getFeaturedBugs(plot);
     for (const bug of featured) addLabel(bug);
-    draw();
+    update();
 
     results.hidden = query === "";
     list.replaceChildren(
@@ -299,12 +384,17 @@ export const mountBugMap = (figure: HTMLElement) => {
   zoomIn.addEventListener("click", () => setZoom(zoom * ZOOM_STEP));
   zoomOut.addEventListener("click", () => setZoom(zoom / ZOOM_STEP));
   reset.addEventListener("click", resetView);
-  reducedMotion.addEventListener("change", updateRotation);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  reducedMotion.addEventListener("change", update);
+  darkTheme.addEventListener("change", draw);
+  canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => {
+    render = createRenderer(canvas, places, edges, light.route);
+    draw();
+  });
   new IntersectionObserver(
     (entries) => {
       isInView = entries[entries.length - 1].isIntersecting;
-      updateRotation();
+      update();
     },
     { threshold: 0.25 },
   ).observe(canvas);

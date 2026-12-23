@@ -5,12 +5,11 @@ if (figure) {
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
-      import("./view").then(
-        (view) => view.mountBugMap(figure),
-        () => {
+      import("./view")
+        .then((view) => view.mountBugMap(figure))
+        .catch(() => {
           figure.dataset.state = "failed";
-        },
-      );
+        });
     },
     { rootMargin: "400px" },
   );
