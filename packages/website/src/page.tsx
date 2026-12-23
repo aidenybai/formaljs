@@ -1,23 +1,15 @@
 import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
+import { Logo } from "./components/logo";
 import { Paragraph } from "./components/paragraph";
 
 export const Page = () => (
   <div className="mx-auto max-w-[644px] px-6 py-16 text-prose sm:py-28">
     <main className="flex flex-col gap-6 text-pretty">
-      <h1 className="mb-6 flex items-center gap-2.5 font-serif text-[22px]/8 text-foreground">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-6">
-          <path fill="#f7df1e" d="M0 0h24v24H0z" />
-          <path
-            fill="none"
-            stroke="#000"
-            strokeWidth="2.4"
-            strokeMiterlimit="1.5"
-            d="M8.2 7.2L14.5 20.32L20.8 7.2M10.6 11.79H18.4"
-          />
-        </svg>
-        Formal JavaScript
-      </h1>
+      <header className="mb-6 flex items-center gap-2.5">
+        <Logo />
+        <h1 className="font-serif text-[22px]/8 text-foreground">Formal JavaScript</h1>
+      </header>
       <Paragraph>The holy grail is formal verification for all code.</Paragraph>
       <Paragraph>
         Currently code has tests (a lossy proxy for the behavior of the code). You can&rsquo;t test
@@ -34,12 +26,18 @@ export const Page = () => (
         <Link href="https://github.com/denysdovhan/wtfjs">long list of reasons</Link>). TypeScript
         solved some of those problems, but what if you took it to the max?
       </Paragraph>
-      <Paragraph>
-        <Link href="https://www.tla-ts.com">TLA-ts</Link> has found{" "}
-        <Link href="https://www.tla-ts.com/bugs">1,097 bugs in 500 projects</Link>, including Zod,
-        Lodash, and TypeScript.
-      </Paragraph>
       <BugMap />
+      <Paragraph>
+        The benefits extend beyond correctness. You can check that code stays fast and that it stays
+        secure the same way you check that it&rsquo;s right.
+      </Paragraph>
+      <Paragraph>
+        Security is the big one, because right now the economics favor the attacker. A defender has
+        to find and fix every single vulnerability. An attacker only needs to find one, and{" "}
+        <Link href="https://www.tla-ts.com/blog/cyber">models are making that cheaper</Link>.
+        Formalization makes it cheaper to defend: you specify a property once, like a user can never
+        read another user&rsquo;s private messages, and it gets checked on every change.
+      </Paragraph>
       <Paragraph>
         Formalizing software could do for code what formalization did for math. JavaScript runs
         everywhere (servers, mobile devices, desktop apps, basically the entire web), so we should

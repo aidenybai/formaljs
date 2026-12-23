@@ -10,7 +10,7 @@ const fillRoot = async (html: string, server: ViteDevServer) => {
   return html.replace(ROOT, () => `<div id="root">${page.getHtml()}</div>`);
 };
 
-// Renders the page to static HTML. Only the bug map ships JavaScript.
+// Renders the page to static HTML. Only the bug map and the tooltip ship JavaScript.
 const prerender = (): Plugin => ({
   name: "prerender",
   hotUpdate(update) {
