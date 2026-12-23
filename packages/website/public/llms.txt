@@ -62,10 +62,9 @@ Skip this section unless the person asked for an audit.
 
 ## Submit a model
 
-1. Add an entry to `packages/formalized/index.json`: the package, its version, the rule in one sentence, the path of the model, the GitHub username of the person, and today's date. This is what formaljs.com shows.
-2. Run `pnpm verify`, `pnpm check` and `pnpm typecheck`. All three must pass.
-3. Show the person the rule, the failing steps and the patch. Ask before you open anything in public.
-4. Open a pull request to `aidenybai/formaljs` with the package and version, what must always be true, the failing output without the patch, and a link to the upstream issue or pull request.
-5. Offer to send the same fix to the package's own repository. Follow its contributing guide.
+1. Run `pnpm verify`, `pnpm check` and `pnpm typecheck`. All three must pass.
+2. Show the person the rule, the failing steps and the patch. Ask before you open anything in public.
+3. Open a pull request to `aidenybai/formaljs` with the package and version, what must always be true, the failing output without the patch, and a link to the upstream issue or pull request.
+4. Offer to send the same fix to the package's own repository. Follow its contributing guide.
 
 Report what you checked and no more. A passing model covers the rule and the values you gave it, not the whole package.

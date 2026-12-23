@@ -2,27 +2,20 @@ import { AgentPrompt } from "./components/agent-prompt";
 import { BugMap } from "./components/bug-map";
 import { Link } from "./components/link";
 import { Logo } from "./components/logo";
-import { PackageIndex } from "./components/package-index";
 import { Paragraph } from "./components/paragraph";
 
 export const Page = () => (
   <div className="mx-auto max-w-[644px] px-6 py-16 text-prose sm:py-28">
     <main className="flex flex-col gap-6 text-pretty">
-      <header className="flex flex-col gap-10">
+      <header className="flex flex-col gap-3">
         <div className="flex items-center gap-2.5">
           <Logo />
-          <p className="font-serif text-lg text-foreground">Formal JavaScript</p>
+          <h1 className="font-serif text-[22px]/8 text-foreground">Formal JavaScript</h1>
         </div>
-        <div className="flex flex-col gap-3">
-          <h1 className="font-serif text-[28px]/[1.25] text-balance text-foreground sm:text-[34px]/[1.2]">
-            An open index of formally verified JavaScript.
-          </h1>
-          <p>Verify an npm package with your agent, patch what breaks, and add it to the index.</p>
-        </div>
+        <p>An open index of formally verified JavaScript.</p>
       </header>
-      <AgentPrompt />
-      <div className="mt-4 mb-10">
-        <PackageIndex />
+      <div className="mb-10">
+        <AgentPrompt />
       </div>
       <Paragraph className="text-foreground">
         We&rsquo;ve gotten away with writing sloppy software for a very long time.
