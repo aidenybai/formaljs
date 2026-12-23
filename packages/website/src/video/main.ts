@@ -1,18 +1,24 @@
 import { createLogo } from "../bug-map/bug-link";
-import { bugs } from "../bug-map/scene";
-import { createMap, type Visit } from "./map";
-import { ease, easeOut, getShare } from "./timing";
+import { bugs, createBugScene, getFeaturedBugs } from "../bug-map/scene";
+import {
+  COUNT,
+  DURATION,
+  ENDING,
+  FLIGHT,
+  IGNITION,
+  MEANING,
+  OPENING,
+  PLUNGE,
+  PROMPT,
+  STOPS,
+} from "./beats";
+import { createInk, splitLetters } from "./ink";
+import { clamp, createRandom, easeOut, getProgress, lerp } from "./motion";
+import { createWorld } from "./world";
 
-const SECONDS = 20;
 // The frame stays black for a moment first, so that the recording has room to trim.
 const LEAD_SECONDS = 1;
-const PROMPT = "Read https://formaljs.com/llms.txt and formalize a package with me.";
-const VISITS: Visit[] = [
-  { slug: "date-fns-json", from: 5.1, to: 6.4 },
-  { slug: "zod", from: 6.75, to: 8 },
-  { slug: "lodash-map", from: 8.35, to: 9.6 },
-];
-const projectCount = new Set(bugs.map((bug) => bug.project)).size;
+const linear = (amount: number) => amount;
 
 const find = (id: string) => {
   const element = document.getElementById(id);
@@ -22,113 +28,190 @@ const find = (id: string) => {
 
 const stage = find("stage");
 const hint = find("hint");
-const card = find("card");
-const count = find("count");
-const typed = find("typed");
-const copy = find("copy");
 const canvas = stage.querySelector("canvas");
 if (!canvas) throw new Error("The page has no canvas");
-const drawMap = createMap(canvas, VISITS);
 
-const splitWords = (element: HTMLElement) => {
-  const words = (element.textContent ?? "").trim().split(/\s+/);
-  const spans = words.map((word) => {
-    const span = document.createElement("span");
-    span.textContent = word;
-    return span;
-  });
-  element.replaceChildren(...spans.flatMap((span) => [span, " "]));
-  return spans;
-};
-const openingWords = splitWords(find("opening"));
-const meaningWords = splitWords(find("meaning"));
+const opening = find("opening");
+const meaning = find("meaning");
+const help = find("help");
+const prompt = find("prompt");
+const ending = find("ending");
+const bugCount = find("bug-count");
+const projectCount = find("project-count");
+bugCount.textContent = `${bugs.length.toLocaleString("en-US")} bugs`;
+projectCount.textContent = `${new Set(bugs.map((bug) => bug.project)).size} projects`;
 
-const show = (element: HTMLElement | SVGElement, amount: number, rise = 0) => {
-  element.style.opacity = `${amount}`;
-  element.style.transform = `translateY(calc(${(1 - amount) * rise} * var(--unit)))`;
-};
+await document.fonts.ready;
+const world = createWorld(canvas);
+const writeOpening = createInk(opening, OPENING, 0.027);
+const writeBugCount = createInk(bugCount, COUNT.bugs, 0.03, 1.4);
+const writeProjectCount = createInk(projectCount, COUNT.projects, 0.03, 1.4);
+const writeMeaning = createInk(meaning, MEANING.start, 0.018, 1.2);
+const writeHelp = createInk(find("help-title"), PROMPT.start - 0.55, 0.02, 1.4);
+const writeName = createInk(find("name"), ENDING + 0.05, 0.023, 1.35);
+const writeCall = createInk(find("call"), ENDING + 0.4, 0.01, 1.6);
 
-const showWords = (words: HTMLElement[], time: number, from: number) => {
-  for (const [index, word] of words.entries()) {
-    const start = from + index * 0.075;
-    show(word, easeOut(time, start, start + 0.6), 26);
-  }
-};
+const getUnit = () => Math.min(innerWidth / 1920, innerHeight / 1080);
 
-const cards = VISITS.map((visit) => {
-  const bug = bugs.find((other) => other.slug === visit.slug);
-  if (!bug) throw new Error(`The map has no bug ${visit.slug}`);
-  const logo = createLogo(bug);
+const addProject = (parent: HTMLElement, bug: number) => {
+  const name = document.createElement("div");
+  name.className = "project";
+  const logo = createLogo(bugs[bug]);
   logo?.removeAttribute("class");
-  return { ...visit, logo, project: bug.project, title: bug.title.replaceAll("`", "") };
-});
-let shownCard = "";
-const drawCard = (time: number) => {
-  const current = cards.find((other) => time < other.to + 0.15) ?? cards[cards.length - 1];
-  if (shownCard !== current.slug) {
-    shownCard = current.slug;
-    card.querySelector("strong")?.replaceChildren(current.logo ?? "", current.project);
-    card.querySelector("span")?.replaceChildren(current.title);
-  }
-  const amount =
-    easeOut(time, current.from, current.from + 0.4) *
-    (1 - ease(time, current.to - 0.1, current.to + 0.15));
-  show(card, amount, 24);
+  name.append(logo ?? "", bugs[bug].project);
+  parent.append(name);
 };
 
-const strokes = document.querySelectorAll<SVGPathElement>(".stroke");
-const drawEnding = (time: number) => {
-  show(find("ending"), easeOut(time, 16.9, 17.1));
-  const logo = document.querySelector<SVGElement>("#logo");
-  if (logo) {
-    logo.style.opacity = `${easeOut(time, 16.9, 17.2)}`;
-    logo.style.transform = `scale(${0.8 + 0.2 * easeOut(time, 16.9, 17.7)})`;
+const overlay = find("labels");
+const labels = STOPS.map((stop) => {
+  const element = document.createElement("div");
+  element.className = "label";
+  addProject(element, stop.target);
+  const title = document.createElement("div");
+  title.className = "title";
+  title.textContent = bugs[stop.target].title.replaceAll("`", "");
+  element.append(title);
+  overlay.append(element);
+  return { ...stop, element };
+});
+const named = getFeaturedBugs(createBugScene(bugs)).map((bug) => bugs.indexOf(bug));
+const names = [...named, STOPS[1].target, STOPS[3].target, STOPS[4].target].map((bug) => {
+  const element = document.createElement("div");
+  element.className = "name";
+  addProject(element, bug);
+  overlay.append(element);
+  return { bug, element };
+});
+
+// Every letter of the prompt flies out of a bug.
+const pickBug = createRandom(23);
+const letters = splitLetters(prompt).map((element, index, all) => ({
+  element,
+  lands: PROMPT.start + (PROMPT.seconds * index) / all.length,
+  bug: Math.floor(pickBug() * bugs.length),
+  bend: pickBug() - 0.5,
+}));
+
+const drawOpening = (time: number) => {
+  // The camera dives through the line.
+  const dive = getProgress(time, PLUNGE - 0.05, 0.5, (amount) => amount ** 3);
+  const scale = (1 + 0.012 * time) / (1 - 0.94 * dive);
+  opening.style.opacity = `${getProgress(time, 0, 0.12) * (1 - getProgress(dive, 0.45, 0.5, linear))}`;
+  opening.style.transform = `scale(${scale})`;
+  opening.style.filter = dive > 0 ? `blur(${dive * 14 * getUnit()}px)` : "";
+  writeOpening(time);
+};
+
+const drawLabels = (time: number) => {
+  const unit = getUnit();
+  for (const { target, hit, leaves, element } of labels) {
+    const shown = getProgress(time, hit, 0.12, easeOut);
+    const gone = getProgress(time, leaves - 0.05, 0.15, linear);
+    const spot = world.getSpot(target);
+    const opacity = spot.isAhead ? shown * (1 - gone) : 0;
+    element.style.opacity = `${opacity}`;
+    if (opacity === 0) continue;
+    // Sized like its cube, so it swings past the camera with it.
+    const room = (innerWidth - 40 * unit - spot.left) / (118 * unit + element.offsetWidth);
+    const size = clamp(0.2 / spot.away, 0.85, 3) * lerp(1.12, 1, shown);
+    const scale = Math.min(size, Math.max(0.5, room));
+    element.style.transform = `translate(${spot.left}px, ${spot.top}px) scale(${scale}) translate(${118 * unit}px, -50%)`;
   }
+  for (const [index, { bug, element }] of names.entries()) {
+    const shown = getProgress(time, COUNT.bugs + 0.7 + index * 0.05, 0.35);
+    const opacity = shown * (1 - getProgress(time, COUNT.end - 0.2, 0.3));
+    element.style.opacity = `${opacity}`;
+    if (opacity === 0) continue;
+    const spot = world.getSpot(bug);
+    // Keeps clear of the two big counts.
+    const isUnderCount =
+      spot.left < innerWidth * 0.66 &&
+      (spot.top < innerHeight * 0.3 || spot.top > innerHeight * 0.68);
+    if (isUnderCount) element.style.opacity = "0";
+    element.style.transform = `translate(${spot.left}px, ${spot.top + lerp(26, 14, shown) * unit}px) translate(-50%, 0)`;
+  }
+};
+
+const drawPrompt = (time: number) => {
+  const shown =
+    getProgress(time, PROMPT.start - 0.55, 0.12) * (1 - getProgress(time, PROMPT.end - 0.1, 0.2));
+  help.style.opacity = `${shown}`;
+  if (shown === 0) return;
+  writeHelp(time);
+  const unit = getUnit();
+  for (const { element, lands, bug, bend } of letters) {
+    const flight = clamp((time - lands) / FLIGHT + 1);
+    element.style.opacity = `${clamp(flight * 5)}`;
+    element.style.transform = "";
+    element.style.color = "";
+    if (flight === 0 || flight === 1) continue;
+    // Leaps at the camera, then slams back into its place in the line.
+    const home = element.getBoundingClientRect();
+    const spot = world.getSpot(bug);
+    const left = 1 - flight ** 2.2;
+    const arc = Math.sin(Math.PI * flight);
+    const x = (spot.left - home.left - home.width / 2) * left + arc * bend * 420 * unit;
+    const y = (spot.top - home.top - home.height / 2) * left - arc * 90 * unit;
+    element.style.transform = `translate(${x}px, ${y}px) rotate(${bend * 260 * left}deg) scale(${0.4 + 0.6 * flight + 2.4 * arc})`;
+    const cooled = flight ** 3;
+    element.style.color = `rgb(255 ${lerp(70, 245, cooled)} ${lerp(56, 245, cooled)})`;
+  }
+};
+
+const logo = find("logo");
+const strokes = stage.querySelectorAll<SVGPathElement>(".stroke");
+const drawEnding = (time: number) => {
+  ending.style.opacity = `${getProgress(time, ENDING, 0.12)}`;
+  const landed = getProgress(time, ENDING, 0.5, (amount) => 1 - (1 - amount) ** 4);
+  logo.style.transform = `scale(${lerp(2.6, 1, landed)}) rotate(${lerp(-24, 0, landed)}deg)`;
   for (const [index, stroke] of strokes.entries()) {
-    const from = 17.1 + index * 0.4;
+    const from = ENDING + 0.2 + index * 0.25;
     // A hidden line would still show its corners.
     stroke.style.opacity = time > from ? "1" : "0";
-    stroke.style.strokeDashoffset = `${1 - ease(time, from, from + 0.45)}`;
+    stroke.style.strokeDashoffset = `${1 - getProgress(time, from, 0.32)}`;
   }
-  show(find("name"), easeOut(time, 17.5, 18.1), 30);
-  show(find("call"), easeOut(time, 17.9, 18.5), 24);
-  show(find("address"), easeOut(time, 18.3, 18.9), 20);
+  writeName(time);
+  writeCall(time);
+  find("address").style.opacity = `${getProgress(time, ENDING + 0.75, 0.34)}`;
 };
 
 const draw = (time: number) => {
-  drawMap(time);
-  show(find("opening"), 1 - ease(time, 2.9, 3.35));
-  showWords(openingWords, time, 0.15);
-  drawCard(time);
-  const found = Math.round(bugs.length * easeOut(time, 3.6, 5));
-  count.textContent = `${found.toLocaleString("en-US")} bugs in ${projectCount} projects`;
-  show(count, easeOut(time, 3.6, 4) * (1 - ease(time, 9.4, 9.7)));
-  show(find("meaning"), 1 - ease(time, 13, 13.4));
-  showWords(meaningWords, time, 10);
-  show(find("help"), easeOut(time, 13.5, 14) * (1 - ease(time, 16.5, 16.85)), 24);
-  typed.textContent = PROMPT.slice(0, Math.round(PROMPT.length * getShare(time, 14.1, 15.3)));
-  const pressed = ease(time, 15.65, 15.75) - ease(time, 15.75, 15.95);
-  copy.style.transform = `scale(${1 - 0.1 * pressed})`;
-  const done = easeOut(time, 15.75, 15.95);
-  for (const [index, icon] of copy.querySelectorAll("svg").entries()) {
-    const amount = index === 0 ? 1 - done : done;
-    icon.style.opacity = `${amount}`;
-    icon.style.transform = `scale(${0.5 + 0.5 * amount})`;
-  }
+  world.draw(time);
+  drawOpening(time);
+  drawLabels(time);
+  const counted = 1 - getProgress(time, COUNT.end - 0.2, 0.3);
+  bugCount.style.opacity = `${getProgress(time, COUNT.bugs, 0.12) * counted}`;
+  projectCount.style.opacity = `${getProgress(time, COUNT.projects, 0.12) * counted}`;
+  writeBugCount(time);
+  writeProjectCount(time);
+  meaning.style.opacity = `${getProgress(time, MEANING.start - 0.05, 0.12) * (1 - getProgress(time, MEANING.end - 0.25, 0.3))}`;
+  writeMeaning(time);
+  drawPrompt(time);
   drawEnding(time);
+  // The map steps back behind the words.
+  const dimmed = getProgress(time, MEANING.start - 0.2, 0.8);
+  canvas.style.opacity = `${getProgress(time, 0, 0.3) * (1 - 0.35 * dimmed + 0.3 * getProgress(time, ENDING, 0.6))}`;
 };
 
+const soundtrack = new Audio("/video.mp3");
+soundtrack.preload = "auto";
 let request = 0;
 const play = () => {
   cancelAnimationFrame(request);
   stage.classList.add("playing");
   hint.style.display = "none";
+  soundtrack.pause();
+  soundtrack.currentTime = 0;
   draw(0);
-  const startedAt = performance.now() + LEAD_SECONDS * 1000;
+  let startedAt = performance.now() + LEAD_SECONDS * 1000;
   request = requestAnimationFrame(function step(now) {
-    const time = Math.max(0, now - startedAt) / 1000;
-    draw(Math.min(time, SECONDS));
-    if (time < SECONDS) request = requestAnimationFrame(step);
+    const time = (now - startedAt) / 1000;
+    if (time > 0 && soundtrack.paused && time < DURATION - 0.5) void soundtrack.play();
+    // Sound starts a moment late, so the picture eases back until they match.
+    if (soundtrack.currentTime > 0 && time < DURATION - 0.5)
+      startedAt += (time - soundtrack.currentTime) * 50;
+    draw(clamp(time, 0, DURATION));
+    if (time < DURATION) request = requestAnimationFrame(step);
   });
 };
 
@@ -146,7 +229,8 @@ stage.addEventListener("click", play);
 
 // /video?at=12 shows the frame at 12 seconds.
 const still = new URLSearchParams(location.search).get("at");
-if (still) {
-  hint.style.display = "none";
-  draw(Number(still));
-}
+if (still) hint.style.display = "none";
+// Draws a frame from each part first, so that no shader compiles while the video plays.
+for (const time of [STOPS[0].hit, IGNITION + 0.5, Number(still ?? 0)]) draw(time);
+if (!still) canvas.style.opacity = "0";
+stage.dataset.state = "ready";
